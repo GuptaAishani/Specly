@@ -14,6 +14,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
 const card = document.querySelector('#auth-card');
 const messageBox = document.querySelector('#auth-message');
 const params = new URLSearchParams(location.search);
+const PLACES = { tours: './tours.html', internships: './internships.html', projects: './projects.html' };
 let mode = params.get('mode') || 'signin';
 let routing = false;
 let recoveryMode = mode === 'recovery';
@@ -55,7 +56,7 @@ function bindCommon(){
 function renderSignIn(){
   card.innerHTML = `${authTabs('signin')}
     <h2>Welcome back.</h2>
-    <p class="auth-subtitle">Sign in to your Specly account. Active members go straight back to the project studio.</p>
+    <p class="auth-subtitle">Sign in to your guppyfish account. Sign in to get back to your tours and projects.</p>
     <form id="signin-form">
       <label for="signin-email">Email</label>
       <input id="signin-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
@@ -64,15 +65,15 @@ function renderSignIn(){
       <button class="auth-submit" type="submit">Sign in →</button>
     </form>
     <p class="auth-linkline"><button type="button" data-mode="forgot">Forgot password?</button></p>
-    <p class="auth-note">Used Specly's old email-link sign in before? Choose <strong>Forgot password</strong> once to create a password for that same account.</p>`;
+    <p class="auth-note">Used guppyfish's old email-link sign in before? Choose <strong>Forgot password</strong> once to create a password for that same account.</p>`;
   setBusy(false); bindCommon();
   card.querySelector('#signin-form')?.addEventListener('submit', handlePasswordSignIn);
 }
 
 function renderSignUp(){
   card.innerHTML = `${authTabs('signup')}
-    <h2>Create your Specly account.</h2>
-    <p class="auth-subtitle">One account keeps your sign-in, membership, and billing access together.</p>
+    <h2>Create your guppyfish account.</h2>
+    <p class="auth-subtitle"><strong>It is free. No card, no payment.</strong> Your account opens five company tours right away. You only pay if you choose full access later.</p>
     <form id="signup-form">
       <label for="signup-name">Name</label>
       <input id="signup-name" name="name" type="text" autocomplete="name" maxlength="80" placeholder="Your name">
@@ -86,7 +87,7 @@ function renderSignUp(){
       <label class="auth-checkbox"><input name="accepted" type="checkbox" required><span>I agree to the <a href="./terms.html" target="_blank" rel="noopener">Terms</a> and acknowledge the <a href="./privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
       <button class="auth-submit" type="submit">Create account →</button>
     </form>
-    <p class="auth-note">Already used Specly with an email sign-in link? Don't make a second account. Use <strong>Sign in → Forgot password</strong> to add a password to your existing account.</p>`;
+    <p class="auth-note">Already used guppyfish with an email sign-in link? Don't make a second account. Use <strong>Sign in → Forgot password</strong> to add a password to your existing account.</p>`;
   setBusy(false); bindCommon();
   card.querySelector('#signup-form')?.addEventListener('submit', handleSignUp);
 }
@@ -94,7 +95,7 @@ function renderSignUp(){
 function renderForgot(){
   card.innerHTML = `<button class="auth-textbutton" type="button" data-mode="signin">← Back to sign in</button>
     <h2 style="margin-top:22px">Reset your password.</h2>
-    <p class="auth-subtitle">We'll email you a secure recovery link. This also works if your Specly account was originally created with the old email-link sign in.</p>
+    <p class="auth-subtitle">We'll email you a secure recovery link. This also works if your guppyfish account was originally created with the old email-link sign in.</p>
     <form id="forgot-form">
       <label for="forgot-email">Email</label>
       <input id="forgot-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
@@ -108,7 +109,7 @@ function renderSetPassword(user, fromRecovery=false){
   const email = user?.email || '';
   card.innerHTML = `<p class="eyebrow">${fromRecovery?'Password recovery':'Sign-in settings'}</p>
     <h2>${fromRecovery?'Choose a new password.':'Set or change your password.'}</h2>
-    <p class="auth-subtitle">${email?`This password will be used for <strong>${esc(email)}</strong>.`:''} Use this password whenever you return to Specly.</p>
+    <p class="auth-subtitle">${email?`This password will be used for <strong>${esc(email)}</strong>.`:''} Use this password whenever you return to guppyfish.</p>
     <form id="password-form">
       <div class="password-row"><label for="new-password">New password</label><button type="button" data-toggle-password="new-password">Show</button></div>
       <input id="new-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
@@ -126,13 +127,13 @@ function renderCheckEmail(email, kind='confirmation'){
   card.innerHTML = `<p class="eyebrow">Check your inbox</p>
     <h2>${kind==='reset'?'Password reset sent.':'Confirm your email.'}</h2>
     <p class="auth-subtitle">We sent a secure email to <strong>${esc(email)}</strong>.</p>
-    <div class="signed-in-box"><strong>${kind==='reset'?'Open the password reset email.':'Open the confirmation email.'}</strong><span>${kind==='reset'?'The link will bring you back here to choose a new password.':'After confirming, you’ll come back to Specly and can continue.'}</span></div>
+    <div class="signed-in-box"><strong>${kind==='reset'?'Open the password reset email.':'Open the confirmation email.'}</strong><span>${kind==='reset'?'The link will bring you back here to choose a new password.':'After confirming, you’ll come back to guppyfish and can continue.'}</span></div>
     <div class="auth-actions"><button class="button ghost" type="button" data-mode="signin">Back to sign in</button></div>`;
   setBusy(false); bindCommon();
 }
 
 function renderSignedIn(user){
-  card.innerHTML = `<p class="eyebrow">Signed in</p><h2>Your account is ready.</h2><p class="auth-subtitle">Signed in as <strong>${esc(user.email || '')}</strong>.</p><div class="auth-actions"><a class="button primary" href="./">Open Specly →</a><a class="button ghost" href="./commerce.html">Account &amp; billing</a></div>`;
+  card.innerHTML = `<p class="eyebrow">Signed in</p><h2>Your account is ready.</h2><p class="auth-subtitle">Signed in as <strong>${esc(user.email || '')}</strong>.</p><div class="auth-actions"><a class="button primary" href="./projects.html">Open guppyfish →</a><a class="button ghost" href="./commerce.html">Account &amp; billing</a></div>`;
   setBusy(false);
 }
 
@@ -158,9 +159,10 @@ async function routeAfterAuth(user){
       location.replace('./commerce.html');
       return;
     }
+    if(Object.hasOwn(PLACES, next || '')){ location.replace(PLACES[next]); return; }
     const subscription = await getSubscription(user.id);
-    if(subscription && ['trialing','active'].includes(subscription.status)) location.replace('./');
-    else location.replace('./commerce.html');
+    if(subscription && ['trialing','active'].includes(subscription.status)) location.replace('./projects.html');
+    else location.replace('./tours.html');
   }catch(error){
     routing = false;
     console.error(error);
@@ -185,7 +187,7 @@ async function handlePasswordSignIn(event){
   }catch(error){
     console.error(error);
     const msg = /invalid login credentials/i.test(error?.message || '')
-      ? 'Email or password is incorrect. If you previously used Specly’s email-link sign in, use Forgot password to create a password.'
+      ? 'Email or password is incorrect. If you previously used guppyfish’s email-link sign in, use Forgot password to create a password.'
       : (error?.message || 'Could not sign in.');
     message(msg, true); button.disabled = false;
   }

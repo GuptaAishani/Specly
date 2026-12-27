@@ -1,6 +1,12 @@
+import {projectTabs} from './site.js';
 import { families, materials, evaluateMission, missionDiagram, missionChart, fmt } from './member-engine.js';
 
+import {paint,thumb,solutionHTML,openStep,saveFile,modes,solve} from './solution-view.js';
+import {guides,method} from './guides-data.js';
+import './access.js';
 const app=document.querySelector('#app');
+let tab='brief',mode='part',selectedType='all';
+
 const supabase=globalThis.SPECLY_SUPABASE;
 const userId=globalThis.SPECLY_USER_ID;
 const STORAGE_KEY=`specly-member-work-v1:${userId}`;
@@ -153,7 +159,7 @@ function showTestPopup(result){
   node.className=`test-score-popup ${complete?'all-pass':zero?'none-pass':'partial-pass'}`;
   node.setAttribute('role','status');
   node.setAttribute('aria-live','polite');
-  node.innerHTML=`<div class="test-score-icon">${complete?'✓':passed}</div><div class="test-score-copy"><span>RFP CHECK COMPLETE</span><strong><b>${passed}</b> out of <b>${total}</b> tests passed</strong><small>${complete?'All modeled requirements are satisfied.':'Revise the design and run the check again.'}</small></div><button class="test-score-close" type="button" aria-label="Close test result">×</button><div class="test-score-progress"><i style="--score:${total?passed/total:0}"></i></div>`;
+  node.innerHTML=`<div class="test-score-icon">${complete?'✓':passed}</div><div class="test-score-copy"><span>Test finished</span><strong><b>${passed}</b> out of <b>${total}</b> tests passed</strong><small>${complete?'All modeled requirements are satisfied.':'Revise the design and run the check again.'}</small></div><button class="test-score-close" type="button" aria-label="Close test result">×</button><div class="test-score-progress"><i style="--score:${total?passed/total:0}"></i></div>`;
   document.body.appendChild(node);
   requestAnimationFrame(()=>node.classList.add('show'));
   node.querySelector('.test-score-close')?.addEventListener('click',()=>node.remove());
@@ -169,7 +175,7 @@ async function fetchProjects(){
 
 function header(){
   const email=globalThis.SPECLY_USER_EMAIL||'';
-  return `<header class="topbar"><button class="brand" data-home>specly<small>Engineering for your portfolio</small></button><div class="topright"><span class="storage">${email?`Signed in · ${esc(email)}`:'Member studio · local saves'}</span><a class="button small" href="./commerce.html">Account & billing</a></div></header>`
+  return `<header class="topbar"><button class="brand" data-home>guppyfish<small>Engineering for your portfolio</small></button><div class="topright"><span class="storage">${email?`Signed in · ${esc(email)}`:'Local saves'}</span><a class="navlink" href="./tours.html">Tours</a><a class="navlink here" href="./projects.html" aria-current="page">Projects</a><a class="navlink" href="./internships.html">Internships</a><a class="button small rbf mem" href="./commerce.html">My account</a></div></header>`
 }
 
 
@@ -207,7 +213,7 @@ function myProjectsBar(){
         <div>
           <p class="eyebrow" id="my-projects-heading">My Projects</p>
           <h2>Your attempted projects will live here.</h2>
-          <p>Open any RFP to start it. Specly will save your design, notes, and latest test state to your account automatically.</p>
+          <p>Open any project to start it. guppyfish will save your design, notes, and latest test state to your account automatically.</p>
         </div>
         <span class="my-project-count">0 saved</span>
       </div>
@@ -243,9 +249,9 @@ function myProjectsBar(){
 }
 
 function catalog(){
-  const visible=projects.filter(p=>p.level===selectedDifficulty);
+  const visible=projects.filter(p=>p.level===selectedDifficulty&&(selectedType==='all'||p.type===selectedType));
   const difficultyName=difficultyLabels[selectedDifficulty];
-  return `<main id="main" class="sample-main"><section class="intro"><div><div class="eyebrow">Member studio</div><h1>Choose a problem.<br><em>Build engineering evidence.</em></h1><p>Every project starts with an industry-inspired RFP, numerical requirements, a real-world engineering need, analytical verification, required deliverables, and a portfolio-ready story. Pick a difficulty and solve one like an engineer—not just a calculator.</p><div class="library-growth"><strong>45 guided projects.</strong> Each one gives you a problem statement, success criteria, trade study, validation plan, and report you can turn into portfolio material.</div></div></section>${myProjectsBar()}<section class="library-filter" aria-labelledby="difficulty-heading"><div><p class="eyebrow" id="difficulty-heading">Project library</p><h2>${difficultyName} projects</h2><p>Showing ${visible.length} of ${projects.length} member projects.</p></div><div class="difficulty-select"><label for="difficulty-filter">Difficulty</label><select id="difficulty-filter" data-difficulty><option value="beginner" ${selectedDifficulty==='beginner'?'selected':''}>Easy</option><option value="intermediate" ${selectedDifficulty==='intermediate'?'selected':''}>Medium</option><option value="advanced" ${selectedDifficulty==='advanced'?'selected':''}>Hard</option></select></div></section><div class="sectionbar"><strong>${difficultyName}</strong><span class="count">${visible.length} projects</span></div><div class="cards">${visible.map(p=>`<article class="missioncard" style="--accent:${families[p.type].color}"><div class="cardtop"><span>${families[p.type].name}</span><span>${p.id}</span></div><div class="diagram sample-card-diagram">${missionDiagram(p.type,p.design)}</div><div class="cardbody"><span class="industry-chip">${esc(p.industry)}</span><h3>${esc(p.title)}</h3><p>${esc(p.description)}</p></div><div class="cardfoot"><span>${difficultyLabels[p.level]}</span><button class="circlebutton" data-project="${p.id}">Open RFP →</button></div></article>`).join('')}</div><footer><span>Specly · Your work. Your decisions.</span><span><a href="./terms.html">Terms</a> · <a href="./privacy.html">Privacy</a> · <a href="./refund.html">Refunds</a> · <a href="./faq.html">FAQ</a> · <a href="./contact.html">Contact</a></span></footer></main>`;
+  return `<main id="main" class="sample-main">${projectTabs('practice')}<section class="intro"><div><h1>Your 45 projects</h1><p>Read the brief, design the part in 3D, and test it with real FEA, heat and vibration simulations. Then compare your answer to a full worked solution with CAD files and a drawing.</p></div></section>${myProjectsBar()}<section class="library-filter" aria-labelledby="difficulty-heading"><div><p class="eyebrow" id="difficulty-heading">Project library</p><h2>${difficultyName} projects</h2><p>Showing ${visible.length} of ${projects.length} member projects.</p></div><div class="difficulty-select"><label for="type-filter">Type</label><select id="type-filter" data-type>${[["all","All types"],["structure","Structures"],["isolation","Vibration"],["thermal","Cooling"]].map(([k,l])=>`<option value="${k}" ${selectedType===k?"selected":""}>${l}</option>`).join("")}</select></div><div class="difficulty-select"><label for="difficulty-filter">Difficulty</label><select id="difficulty-filter" data-difficulty><option value="beginner" ${selectedDifficulty==='beginner'?'selected':''}>Easy</option><option value="intermediate" ${selectedDifficulty==='intermediate'?'selected':''}>Medium</option><option value="advanced" ${selectedDifficulty==='advanced'?'selected':''}>Hard</option></select></div></section><div class="sectionbar"><strong>${difficultyName}</strong><span class="count">${visible.length} projects</span></div><div class="cards">${visible.map(p=>`<article class="missioncard" style="--accent:${families[p.type].color}"><div class="cardtop"><span>${families[p.type].name}</span><span>${p.id}</span></div><div class="diagram sample-card-diagram cadthumb" data-thumb="${p.id}"></div><div class="cardbody"><span class="industry-chip">${esc(p.industry)}</span><h3>${esc(p.title)}</h3><p>${esc(p.description)}</p></div><div class="cardfoot"><span>${difficultyLabels[p.level]}</span><button class="circlebutton" data-project="${p.id}">Open project</button></div></article>`).join('')}</div><footer><span>guppyfish · Your work. Your decisions.</span><span><a href="./terms.html">Terms</a> · <a href="./privacy.html">Privacy</a> · <a href="./refund.html">Refunds</a> · <a href="./faq.html">FAQ</a> · <a href="./contact.html">Contact</a></span></footer></main>`;
 }
 
 function metrics(result){
@@ -255,16 +261,15 @@ function metrics(result){
   return [['Source temperature',m.temp,'°C'],['Plate mass',m.mass,'g'],['Thermal resistance',m.R,'K/W']];
 }
 
-function visual(){
-  const r=evaluateMission(active.mission,design);
-  return `<div class="viewport"><div class="viewtoolbar"><span>${families[active.type].name}</span><span>Live analytical preview</span></div><div class="diagram">${missionDiagram(active.type,design)}</div><div class="readouts">${metrics(r).map(([l,v,u])=>`<div class="readout"><span>${l}</span><strong>${fmt(v)} <small>${u}</small></strong></div>`).join('')}</div></div><section class="panel sample-response"><h3>Model response</h3>${missionChart(active.mission,design,r)}<p class="note">Use the model for design iteration. Your validation plan should explain what would still need to be measured on real hardware.</p></section>`;
-}
-
+const bars=r=>`<div class="margins">${r.checks.map(c=>{const u=c.minimum?c.limit/c.value:c.value/c.limit;return`<div class="${c.pass?'in':'over'}"><span>${esc(c.label)}</span><i><b style="width:${Math.min(100,u*100/1.25).toFixed(1)}%"></b></i><small>${fmt(c.value,2)} of ${fmt(c.limit,2)} ${c.unit}</small></div>`}).join('')}</div>`;
+function readoutHTML(){const r=evaluateMission(active.mission,design);return `<div class="readouts">${metrics(r).map(([l,v,u])=>`<div class="readout"><span>${l}</span><strong>${fmt(v)} <small>${u}</small></strong></div>`).join('')}</div>${bars(r)}`}
+function visual(){return `<div class="viewport"><div class="viewtoolbar modes">${modes[active.type].map(([k,l])=>`<button type="button" data-mode="${k}" aria-pressed="${mode===k}">${l}</button>`).join('')}</div><div class="cadbox" id="designbox"></div><div id="live">${readoutHTML()}</div></div><section class="panel sample-response"><h3>How it responds</h3><div id="livechart">${missionChart(active.mission,design,evaluateMission(active.mission,design))}</div></section>`}
+let later;function refreshVisual(){document.querySelector('#live').innerHTML=readoutHTML();document.querySelector('#livechart').innerHTML=missionChart(active.mission,design,evaluateMission(active.mission,design));clearTimeout(later);later=setTimeout(()=>paint(document.querySelector('#designbox'),active,design,mode),mode==='part'?16:140)}
 function results(){
-  if(!tested)return '<p>Change the design, then run the analytical test to check this configuration against the RFP.</p>';
+  if(!tested)return '<p>Change the design, then press Test my design.</p>';
   const r=evaluateMission(active.mission,design);
   const passed=r.checks.filter(c=>c.pass).length,total=r.checks.length,complete=total>0&&passed===total;
-  return `<div class="results-summary ${complete?'all-pass':'needs-work'}"><div><p class="eyebrow">RFP compliance check</p><h2>${r.pass?'Modeled requirements met.':'Revision required.'}</h2></div><div class="inline-test-score"><strong>${passed} <span>out of</span> ${total}</strong><small>tests passed</small></div></div><div class="inline-score-track"><i style="--score:${total?passed/total:0}"></i></div><div class="checks">${r.checks.map(c=>`<div class="req ${c.pass?'req-pass':'req-revise'}"><span>${esc(c.label)}<small class="sample-limit">Required ${c.minimum?'≥':'≤'} ${fmt(c.limit,3)} ${c.unit}</small></span><strong>${fmt(c.value,3)} ${c.unit} · ${c.pass?'Pass':'Revise'}</strong></div>`).join('')}</div><p>${esc(r.advice)}</p>`;
+  return `<div class="results-summary ${complete?'all-pass':'needs-work'}"><div><p class="eyebrow">Test result</p><h2>${r.pass?'Modeled requirements met.':'Revision required.'}</h2></div><div class="inline-test-score"><strong>${passed} <span>out of</span> ${total}</strong><small>tests passed</small></div></div><div class="inline-score-track"><i style="--score:${total?passed/total:0}"></i></div><div class="checks">${r.checks.map(c=>`<div class="req ${c.pass?'req-pass':'req-revise'}"><span>${esc(c.label)}<small class="sample-limit">Required ${c.minimum?'≥':'≤'} ${fmt(c.limit,3)} ${c.unit}</small></span><strong>${fmt(c.value,3)} ${c.unit} · ${c.pass?'Pass':'Revise'}</strong></div>`).join('')}</div><p>${esc(r.advice)}</p>`;
 }
 
 function controls(){
@@ -280,7 +285,7 @@ function goalsTable(){
 function bulletList(items){return `<ul class="deliverable-list">${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`}
 
 function rfpSection(){
-  return `<section class="rfp-sheet"><div class="rfp-banner"><span>REQUEST FOR PROPOSAL · ${esc(active.id)}</span><span>Industry-inspired engineering challenge</span></div><div class="rfp-grid"><div><p class="eyebrow">Real-world application</p><h2>${esc(active.title)}</h2><p class="rfp-problem">${esc(active.realWorldProblem)}</p><div class="rfp-meta"><div><span>Stakeholder</span><strong>${esc(active.stakeholder)}</strong></div><div><span>Sector</span><strong>${esc(active.industry)}</strong></div></div><div class="impact-callout"><strong>Why this matters</strong><p>${esc(active.whyItMatters)}</p></div></div><div><p class="eyebrow">RFP scope</p><p>${esc(active.rfp)}</p><p class="eyebrow rfp-goals-label">Numerical success criteria</p>${goalsTable()}</div></div><div class="rfp-bottom"><div><p class="eyebrow">Required work products</p>${bulletList(active.deliverables)}</div><div><p class="eyebrow">Hardware validation plan</p>${bulletList(active.validationPlan)}</div></div><div class="stretch"><strong>Stretch analysis</strong><span>${esc(active.stretchGoal)}</span></div></section>`;
+  return `<section class="rfp-sheet"><div class="rfp-banner"><span>Project ${esc(active.id)}</span><span>Industry-inspired engineering challenge</span></div><div class="rfp-grid"><div><p class="eyebrow">Real-world application</p><h2>${esc(active.title)}</h2><p class="rfp-problem">${esc(active.realWorldProblem)}</p><div class="rfp-meta"><div><span>Stakeholder</span><strong>${esc(active.stakeholder)}</strong></div><div><span>Sector</span><strong>${esc(active.industry)}</strong></div></div><div class="impact-callout"><strong>Why this matters</strong><p>${esc(active.whyItMatters)}</p></div></div><div><p class="eyebrow">RFP scope</p><p>${esc(active.rfp)}</p><p class="eyebrow rfp-goals-label">Numerical success criteria</p>${goalsTable()}</div></div><div class="rfp-bottom"><div><p class="eyebrow">Required work products</p>${bulletList(active.deliverables)}</div><div><p class="eyebrow">Hardware validation plan</p>${bulletList(active.validationPlan)}</div></div><div class="stretch"><strong>Stretch analysis</strong><span>${esc(active.stretchGoal)}</span></div></section>`;
 }
 
 function portfolioSummary(result){
@@ -303,18 +308,26 @@ function portfolioPanel(){
   return `<section class="panel portfolio-panel"><p class="eyebrow">Portfolio + interview framing</p><h2>${r.pass?'Turn this into portfolio evidence.':'Revise first, then tell the story.'}</h2><p>${esc(active.portfolioAngle)}</p><div class="portfolio-copy"><span>Suggested honest portfolio summary</span><p>${esc(summary)}</p><button class="button ghost" data-copy-portfolio>Copy summary</button></div><p class="portfolio-honesty"><strong>Keep it accurate:</strong> say “analytically designed,” “modeled,” or “developed a concept” unless you actually fabricated and tested hardware.</p></section>`;
 }
 
-function workspace(){
-  return `<main id="main" class="sample-main"><div class="workspacehead"><div><p class="eyebrow">${difficultyLabels[active.level]} · ${families[active.type].name}</p><h1>${esc(active.title)}</h1><p>${esc(active.description)}</p></div><button class="button ghost" data-home>All projects</button></div>${rfpSection()}<section class="design-stage"><div class="design-stage-head"><div><p class="eyebrow">Design + analysis</p><h2>Develop your response to the RFP.</h2><p>${esc(active.objective)}</p></div></div><div class="workgrid"><section class="panel controls"><p class="eyebrow">Design variables</p><h3>Build a configuration</h3>${controls()}<div class="field"><label for="project-notes">Engineering notes</label><textarea id="project-notes" rows="7" placeholder="Record each revision, the requirement driving the change, assumptions, margins, and what you would test next…">${esc(notes)}</textarea></div><div class="actions"><button class="button primary" data-test>Run RFP check →</button><button class="button ghost" data-save>Save revision</button><button class="button ghost" data-export>Export report</button></div><p class="note">Progress is saved automatically to your Specly account. Export the report anytime for a portable copy of the RFP, requirements, design, results, and validation plan.</p></section><div id="member-visual">${visual()}</div></div></section><section class="panel" id="member-results" aria-live="polite">${results()}</section>${portfolioPanel()}<details class="panel"><summary>Model assumptions and limitations</summary><p>${esc(active.assumptions)}</p></details><footer><span>Specly · ${esc(active.id)}</span><span><a href="./terms.html">Terms</a> · <a href="./privacy.html">Privacy</a> · <a href="./refund.html">Refunds</a> · <a href="./faq.html">FAQ</a> · <a href="./contact.html">Contact</a></span></footer></main>`;
+const tabs=[['brief','Brief'],['design','Design and test'],['guide','Guide'],['solution','Solution'],['report','Report']];
+function designTab(){return `<section class="design-stage"><div class="workgrid"><section class="panel controls"><h3>Your design</h3>${controls()}<div class="field"><label for="project-notes">Engineering notes</label><textarea id="project-notes" rows="5" placeholder="What did you change, and why?">${esc(notes)}</textarea></div><div class="actions"><button class="button primary" data-test>Test my design</button><button class="button ghost" data-save>Save</button></div><p class="note">Saved to your account as you go. Stuck? Open the Guide tab.</p></section><div id="member-visual">${visual()}</div></div></section><section class="panel" id="member-results" aria-live="polite">${results()}</section><details class="panel"><summary>What this model leaves out</summary><p>${esc(active.assumptions)}</p></details>`}
+function guideTab(){const g=guides[active.id]||{};return `<section class="guide"><h2>Work it out yourself</h2><p>Five questions, in the order an engineer would ask them. Try each one in the design tab before you move on.</p><ol class="hints">${method[active.type].map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${g.w?`<div class="watch"><h3>Watch out on this one</h3><p>${esc(g.w)}</p></div>`:''}${g.q?`<details class="panel interview"><summary>They might ask you: “${esc(g.q)}”</summary><p>${esc(g.a)}</p></details>`:''}<div class="actions"><button class="button primary" type="button" data-tab="design">Go to my design</button><button class="button ghost" type="button" data-tab="solution">Check the solution</button></div></section>`}
+function solutionTab(){return solutionHTML(active)}
+function reportTab(){return `${portfolioPanel()}<section class="panel"><h2>Export your report</h2><p>One file with the brief, your numbers, your notes and your test plan.</p><button class="button" data-export>Download report</button></section>`}
+function workspace(){const body={brief:rfpSection,design:designTab,guide:guideTab,solution:solutionTab,report:reportTab}[tab]();
+  return `<main id="main" class="sample-main"><div class="workspacehead"><div><h1>${esc(active.title)}</h1><p>${difficultyLabels[active.level]}. ${esc(active.description)}</p></div><button class="button ghost" data-home>All projects</button></div><nav class="ptabs" aria-label="Project">${tabs.map(([k,l])=>`<button type="button" data-tab="${k}"${tab===k?' aria-current="page"':''}>${l}</button>`).join('')}</nav>${body}${tab==='brief'?'<div class="actions next"><button class="button primary" type="button" data-tab="design">Start designing</button></div>':''}<footer><span>guppyfish · ${esc(active.id)}</span><span><a href="./terms.html">Terms</a> · <a href="./privacy.html">Privacy</a> · <a href="./refund.html">Refunds</a> · <a href="./faq.html">FAQ</a> · <a href="./contact.html">Contact</a></span></footer></main>`;
 }
 
-function render(){app.innerHTML=header()+(active?workspace():catalog());}
+function render(){app.innerHTML=header()+(active?workspace():catalog());
+  if(active&&tab==='design')paint(document.querySelector('#designbox'),active,design,mode);
+  if(active&&document.querySelector('.solution'))openStep(active,0);
+  if(!active){const L=[...document.querySelectorAll('[data-thumb]')];(function next(){const e=L.shift();if(!e||!e.isConnected)return;const u=thumb(projects.find(p=>p.id===e.dataset.thumb));e.innerHTML=u?`<img alt="" src="${u}">`:missionDiagram(projects.find(p=>p.id===e.dataset.thumb).type,{});setTimeout(next,0)})()}}
 function openProject(id){
   active=projects.find(p=>p.id===id);
   if(!active)return;
   const state=progressCache[id]||saved()[id];
   design=state?.design?{...active.design,...state.design}:{...active.design};
   notes=state?.notes||'';
-  tested=Boolean(state?.tested);
+  tested=Boolean(state?.tested);tab='brief';mode='part';
   render();
   window.scrollTo(0,0);
 
@@ -369,6 +382,10 @@ document.addEventListener('click',e=>{
   }
 
   const p=e.target.closest('[data-project]');if(p)openProject(p.dataset.project);
+  const tb=e.target.closest('[data-tab]');if(tb&&active){const n=document.querySelector('#project-notes');if(n)notes=n.value;tab=tb.dataset.tab;render();window.scrollTo(0,0)}
+  const md=e.target.closest('[data-mode]');if(md&&active){mode=md.dataset.mode;document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b===md));paint(document.querySelector('#designbox'),active,design,mode)}
+  const st=e.target.closest('[data-step]');if(st&&active)openStep(active,+st.dataset.step);
+  const fl=e.target.closest('[data-file]');if(fl&&active)saveFile(active,fl.dataset.file);
   if(e.target.closest('[data-home]')){active=null;render();window.scrollTo(0,0)}
   if(e.target.closest('[data-test]')){const r=evaluateMission(active.mission,design);tested=true;saveCurrent({notify:false});render();showTestPopup(r);document.querySelector('#member-results')?.scrollIntoView({behavior:'smooth',block:'center'})}
   if(e.target.closest('[data-save]'))saveCurrent();
@@ -382,13 +399,14 @@ document.addEventListener('input',e=>{
   const key=e.target.dataset.param;if(!key)return;
   design={...design,[key]:Number(e.target.value)};tested=false;
   document.querySelector('#value-'+key).textContent=design[key];
-  document.querySelector('#member-visual').innerHTML=visual();
-  document.querySelector('#member-results').innerHTML='<p>Design changed. Run the RFP check to verify this revision.</p>';
+  refreshVisual();
+  document.querySelector('#member-results').innerHTML='<p>Design changed. Press Test my design to check it.</p>';
   const pp=document.querySelector('.portfolio-panel');if(pp)pp.outerHTML=portfolioPanel();
   queueAutoSave();
 });
 
 document.addEventListener('change',e=>{
+  if(e.target.matches('[data-type]')){selectedType=e.target.value;render();return}
   if(e.target.matches('[data-difficulty]')){
     selectedDifficulty=e.target.value;
     render();
@@ -397,13 +415,13 @@ document.addEventListener('change',e=>{
   }
   if(!active||!e.target.matches('[data-material]'))return;
   design={...design,material:e.target.value};tested=false;
-  document.querySelector('#member-visual').innerHTML=visual();
-  document.querySelector('#member-results').innerHTML='<p>Material changed. Run the RFP check to verify this revision.</p>';
+  refreshVisual();
+  document.querySelector('#member-results').innerHTML='<p>Material changed. Press Test my design to check it.</p>';
   const pp=document.querySelector('.portfolio-panel');if(pp)pp.outerHTML=portfolioPanel();
   queueAutoSave();
 });
 
 (async()=>{
-  app.innerHTML='<main style="max-width:680px;margin:12vh auto;padding:24px"><p class="eyebrow">Member studio</p><h1>Loading your project library…</h1></main>';
+  app.innerHTML='<main style="max-width:680px;margin:12vh auto;padding:24px"><h1>Loading your project library…</h1></main>';
   try{await fetchProjects();await loadProjectProgress();render()}catch(error){console.error(error);app.innerHTML='<main style="max-width:680px;margin:12vh auto;padding:24px"><h1>We couldn’t load the member library.</h1><p>Your membership is active, but the project service did not respond. Refresh, or open Account & billing.</p><a href="./commerce.html">Account & billing</a></main>'}
 })();

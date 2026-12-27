@@ -1,5 +1,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+import { DEAL_ON, DEAL, PLAN, usd } from "./pricing.js";
+import { compare } from "./compare.js";
+
 const SUPABASE_URL = "https://mpseexgimmtdfqtirohj.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_FrtttA6zw63UzoVoeqs8XQ_21Mkp4oS";
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
@@ -31,49 +34,63 @@ async function getSubscription(userId){
   return data;
 }
 
+let code = DEAL_ON ? DEAL.code : '';
+const price = () => !DEAL_ON ? PLAN : code ? DEAL.now : DEAL.regular;
+
 function renderSignedOut() {
+  compare('visitor');
   card.innerHTML = `
-    <p class="eyebrow">Specly account</p>
-    <h2>Sign in to continue.</h2>
-    <p>Specly now uses a normal account login. Sign in with your email and password to access an existing membership or continue to checkout.</p>
+    <img class="card-fish" src="./guppy.svg" alt="" width="150" height="92">
+    <h2>Make a free account first.</h2>
+    <p>No card, no payment. You get five company tours and three practice projects right away. Full access is ${usd(price())} a month${DEAL_ON?` with code ${DEAL.code}`:''} when you want it.</p>
     <div class="actions">
-      <a class="button primary" href="./login.html?next=account">Sign in →</a>
-      <a class="button ghost" href="./login.html?mode=signup&next=checkout">Create account</a>
+      <a class="button primary" href="./login.html?mode=signup&next=checkout">Create my free account</a>
+      <a class="button ghost" href="./login.html?next=account">Sign in</a>
     </div>
-    <small>Previously used the old email-link sign in? On the login page, choose <strong>Forgot password</strong> once to create a password for that same account.</small>
-    <a class="button ghost" style="margin-top:18px" href="./">Try the free samples</a>`;
+    <small>Used the old email-link sign in? On the sign in page, choose <strong>Forgot password</strong> once to create a password for that same account.</small>`;
   setBusy(false);
 }
 
-function renderCheckout(user, hasUsedTrial=false) {
-  const trialCopy=hasUsedTrial?'This account has already used its introductory 3-day free period. Checkout will show the amount and billing date before you confirm.':'I authorize US$15/month plus applicable tax after my first 3 days free, automatically renewed until I cancel. I can cancel during those first 3 days to avoid the first charge.';
+// The price tag. Without the code, checkout really does charge the regular price.
+const cross = `<svg class="cross" viewBox="0 0 200 70" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M8 58C60 44 130 22 193 9"/><path pathLength="1" d="M10 13C70 26 132 45 190 61"/></svg>`;
+function tag() {
+  if (!DEAL_ON) return `<div class="pricetag"><p class="nowprice"><strong>${usd(PLAN)}</strong> a month</p><p class="pricenote">US dollars, plus tax.</p></div>`;
+  return code
+    ? `<div class="pricetag on"><p class="offtag">${DEAL.off}% off</p><p class="regular"><span>Regular price</span> <s>${usd(DEAL.regular)}${cross}</s></p><p class="nowprice"><strong>${usd(DEAL.now)}</strong> a month</p><p class="codeline"><b>${DEAL.code}</b> is applied <button type="button" id="drop-code">Remove</button></p><p class="pricenote">You keep this price every month while you stay a member. US dollars, plus tax.</p></div>`
+    : `<div class="pricetag"><p class="nowprice"><strong>${usd(DEAL.regular)}</strong> a month</p><form id="code-form"><label for="code">Use code ${DEAL.code} for ${DEAL.off}% off</label><div><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${DEAL.code}"><button class="button" type="submit">Apply</button></div></form><p class="pricenote">US dollars, plus tax.</p></div>`;
+}
+
+function renderCheckout(user, returning=false) {
+  compare('free');
+  const terms=`I authorize US${usd(price())}/month plus applicable tax starting today, automatically renewed until I cancel. I can cancel anytime.`;
   card.innerHTML = `
-    <ol class="account-steps" aria-label="Account setup"><li>1. Email</li><li aria-current="step">2. Checkout</li><li>3. Build</li></ol>
-    <h2>Your project library is waiting.</h2>
-    <p>Signed in as <strong>${esc(user.email || "")}</strong>.</p>
+    <h2>${returning?'Come back to full access.':'Open everything.'}</h2>
+    ${tag()}
     <form id="checkout-form">
-      <label class="consent-label"><input name="accepted" type="checkbox" required><span>${trialCopy} I also agree to the <a href="./terms.html" target="_blank" rel="noopener">Terms</a> and acknowledge the <a href="./privacy.html" target="_blank" rel="noopener">Privacy Policy</a> and <a href="./refund.html" target="_blank" rel="noopener">Refund &amp; Cancellation Policy</a>.</span></label>
-      <button class="button primary" type="submit">Continue to secure checkout →</button>
+      <label class="consent-label"><input name="accepted" type="checkbox" required><span>${terms} I also agree to the <a href="./terms.html" target="_blank" rel="noopener">Terms</a> and acknowledge the <a href="./privacy.html" target="_blank" rel="noopener">Privacy Policy</a> and <a href="./refund.html" target="_blank" rel="noopener">Refund &amp; Cancellation Policy</a>.</span></label>
+      <button class="button primary" type="submit">Continue to secure checkout</button>
     </form>
-    <small>Payment details are collected by Stripe. Specly never receives your full card number.</small>
-    <div class="actions"><a class="textbutton" href="./login.html?mode=set-password&next=account">Set / change password</a><button class="textbutton" id="signout-button" type="button">Sign out</button></div>`;
+    <small>Stripe collects your payment details. guppyfish never sees your full card number.</small>
+    <p class="signedas">Signed in as <strong>${esc(user.email || "")}</strong></p>
+    <div class="actions"><a class="textbutton" href="./login.html?mode=set-password&next=account">Change password</a><button class="textbutton" id="signout-button" type="button">Sign out</button></div>`;
   setBusy(false);
   $("#checkout-form")?.addEventListener("submit", handleCheckout);
   $("#signout-button")?.addEventListener("click", handleSignOut);
+  $("#drop-code")?.addEventListener("click",()=>{code='';message('');renderCheckout(user,returning);$('#code')?.focus()});
+  $("#code-form")?.addEventListener("submit",e=>{e.preventDefault();const v=$('#code').value.trim().toUpperCase();if(v!==DEAL.code){message(v?`${v} is not a code we know. Try ${DEAL.code}.`:`Type ${DEAL.code} first.`,true);return}code=v;message('');renderCheckout(user,returning)});
 }
 
 function renderMember(user, subscription){
+  compare('member');
   const trialing=subscription.status==='trialing';
   const end=trialing?subscription.trial_end:subscription.current_period_end;
   card.innerHTML=`
-    <ol class="account-steps" aria-label="Account setup"><li>1. Email</li><li>2. Checkout</li><li aria-current="step">3. Build</li></ol>
-    <p class="eyebrow">Membership ${trialing?'introductory access':'active'}</p>
-    <h2>${trialing?'Your first 3 days are active.':'Your Specly membership is active.'}</h2>
+    <h2>Your membership is active.</h2>
     <p>Signed in as <strong>${esc(user.email||'')}</strong>.</p>
-    ${end?`<p>${trialing?'First 3 days end':'Current billing period ends'} <strong>${esc(formatDate(end))}</strong>${subscription.cancel_at_period_end?' · cancellation scheduled':''}.</p>`:''}
-    <p class="returning-member-note">You can close Specly and come back anytime. This browser keeps your session when possible; if you are signed out later, use this same email to regain access.</p>
+    ${end?`<p>${trialing?'Your first payment is on':'Your current month ends'} <strong>${esc(formatDate(end))}</strong>${subscription.cancel_at_period_end?' · cancellation scheduled':''}.</p>`:''}
+    <p class="returning-member-note">You can close guppyfish and come back anytime. This browser keeps your session when possible; if you are signed out later, use this same email to regain access.</p>
     <div class="actions">
-      <a class="button primary" href="./">Open member studio →</a>
+      <a class="button primary" href="./projects.html">Open my projects</a>
       <button class="button ghost" id="portal-button" type="button">Manage billing</button>
       <a class="button ghost" href="./login.html?mode=set-password&next=account">Sign-in settings</a>
       <button class="textbutton" id="signout-button" type="button">Sign out</button>
@@ -92,8 +109,8 @@ async function handleCheckout(event){
   try{
     const {data:{session},error}=await supabase.auth.getSession();
     if(error)throw error;if(!session)throw Error('Your sign-in expired. Please sign in again.');
-    const {data,error:fnError}=await supabase.functions.invoke('create-checkout',{body:{accepted:true}});
-    if(fnError)throw fnError;if(!data?.url)throw Error(data?.error||'Stripe did not return a checkout URL.');
+    const {data,error:fnError}=await supabase.functions.invoke('create-checkout',{body:{accepted:true,...(code?{code}:{})}});
+    if(fnError)throw Error((await fnError.context?.json?.().catch(()=>null))?.error||fnError.message);if(!data?.url)throw Error(data?.error||'Stripe did not return a checkout URL.');
     location.assign(data.url);
   }catch(error){console.error(error);message(error.message||'Could not open Stripe Checkout.',true);button.disabled=false}
 }
