@@ -12,7 +12,7 @@ export function choose(L){const known=new Set(places.map(p=>p.name)),grad=/ph\.?
 export async function teaser(el){
   const d=await fetch('./internships.json').then(r=>r.json()),L=d.internships,three=choose(L);if(!three.length)return;let pick=0;
   const left=(L.length-3).toLocaleString(),firms=new Set(L.map(j=>j.company)).size;
-  el.innerHTML=`<section class="cohead"><h1>Aerospace internships</h1><p>${L.length.toLocaleString()} roles from ${firms} employers in one place. Here are three. Tap one to see what you get.</p></section>
+  el.innerHTML=`<section class="cohead"><h1>Aerospace internships</h1><p>${L.length.toLocaleString()} roles from ${firms} employers in one place. Full access opens them all. Here are three to look at first.</p><p class="tnote">With a free account you get <a href="./tours.html">5 company tours</a> and 3 projects.</p></section>
   <div class="jobwrap"><section id="three" aria-label="Three open roles"></section><aside id="threeinfo" aria-live="polite"></aside></div>
   <p class="credit">Listings come from <a href="https://spacejobs.now" target="_blank" rel="noopener">SpaceJobs.Now</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Check the company’s own posting before you apply.</p>
   <div class="fadeaway" aria-hidden="true">${[62,48,70].map((w,i)=>`<div class="ghost"><i></i><b style="width:${w}%"></b><s style="width:${w-20}%"></s></div>`).join('')}<strong>${left} more roles</strong></div>`;

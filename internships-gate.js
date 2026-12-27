@@ -1,4 +1,4 @@
 import './site.js';
-import {gate} from './gate.js';
+import {gate} from './gate.js?v=1227w';
 // The list only loads after the gate opens.
 if(await gate(document.querySelector('#gate'))){document.querySelector('#main').hidden=false;await import('./internships.js')}
