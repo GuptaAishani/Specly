@@ -2,7 +2,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SUPABASE_URL = "https://mpseexgimmtdfqtirohj.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_FrtttA6zw63UzoVoeqs8XQ_21Mkp4oS";
-const LOGIN_URL = "https://GuptaAishani.github.io/Specly/login.html";
+// Email links come back to whichever address the visitor is on: the old GitHub one or guppyfishaero.com.
+const LOGIN_URL = /github\.io$/i.test(location.hostname) ? "https://GuptaAishani.github.io/Specly/login.html" : new URL("./login.html", location.href).href;
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: {
     persistSession: true,
