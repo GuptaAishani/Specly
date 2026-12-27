@@ -15,9 +15,13 @@
 #list{max-width:1180px;margin:0 auto;padding:64px 24px 20px}.listhead{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:end;margin-bottom:24px}.listhead h2{font:850 clamp(35.2px,4.8vw,57.6px)/.95 var(--caps)}
 .group{border-top:4px solid #3a0a17;padding:18px 0 30px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:24px}.group>h3{font:800 17px/1.2 var(--caps)}.place{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;padding:14px 0;border-bottom:1px solid #e0cdb8}.place:first-child{padding-top:0}.place strong{font-size:19px}.place span{color:#755450}.place .vids{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px}.acts{display:flex;gap:8px;flex-wrap:wrap;align-self:start;grid-row:1/3;grid-column:2}
 .missing{background:var(--hi);color:#3a0a17;padding:18px 20px;margin:8px 0 30px}.tour-main footer{max-width:1180px;margin:0 auto;padding:20px 24px 40px}
-@media(max-width:760px){#world{height:calc(100svh - 100px)}.listhead,.group{grid-template-columns:1fr;gap:10px}.tourcard{bottom:84px;padding:14px 16px 16px}.tourcard h2{font-size:30px}.stampcount{font-size:12px;padding:14px 10px}.hudtop{left:10px;right:10px;gap:6px}.tourcard.short ul,.tourcard.short h3{display:none}}
+@media(max-width:760px){#world{height:calc(100svh - 84px)}.listhead,.group{grid-template-columns:1fr;gap:10px}.tourcard{bottom:84px;padding:14px 16px 16px}.tourcard h2{font-size:30px}.stampcount{font-size:12px;padding:14px 10px}.hudtop{left:10px;right:10px;gap:6px}.tourcard.short ul,.tourcard.short h3{display:none}}
 
 [hidden]{display:none!important}.inside .tourcard{left:auto;right:16px}.inside .pads{right:auto;left:16px}@media(max-width:760px){.inside .pads{left:auto;right:16px}}
 @media(max-width:560px){.place{grid-template-columns:1fr}.acts{grid-row:auto!important;grid-column:1!important}}
 
 .tours-page .topbar{background:var(--hi);border:0}.hbtn,.jump,.stampcount{border-radius:999px}.jump select{border-radius:999px}.tourcard{border-top:0;border-radius:26px}.pads .hbtn{padding:0}.veil h1{font-size:clamp(34px,7vw,92px);font-weight:900;line-height:.92}.missing{border-radius:26px}.group{border-top-width:2px}
+#world:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,#1a040a66 100%)}#world>*{z-index:1}#scene{z-index:0;position:relative}.veil{background:linear-gradient(#26070e8c,#26070e14 55%,#26070e80)}
+.veil h1,.veil p,.veil small{text-shadow:0 2px 26px #26070e,0 0 6px #26070e99}
+.veil p{text-wrap:balance}
+.button:disabled{opacity:.75;cursor:progress}
