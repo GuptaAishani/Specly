@@ -61,3 +61,5 @@
 .say{transition:opacity .3s}.pitched .say{opacity:0}
 .cap.orbit{width:min(42vw,560px)}.cap.orbit h2{font-size:clamp(28px,3.1vw,54px)}
 @media(max-aspect-ratio:95/100){.cap.orbit{width:auto;bottom:14px}.cap.orbit h2{font-size:7.4vw}.cap.orbit p{font-size:15px}.cap.orbit small{margin-top:10px;font-size:12px}.cap.orbit .button{margin-top:10px}.fleet button{display:flex;flex-direction:column;justify-content:flex-start}.fleet span{line-height:1.3}.tags a{width:216px}.tags em{font-size:13px}}
+
+.wait .title,.wait .names,.wait .launch{visibility:hidden!important}
