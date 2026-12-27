@@ -1,14 +1,23 @@
 import './site.js';
-import {flight} from './flight.js?v=1227j';
+import {flight} from './flight.js?v=1227l';
 import {samples,sampleDiagram,evaluateSample} from './sample-engine.js';
 // Old links and sign-in emails that land here still work.
 if(/sample=|access_token|code=|type=recovery/.test(location.search+location.hash))location.replace((/sample=/.test(location.search)?'./projects.html':'./login.html')+location.search+location.hash);
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 flight($('#flight'));
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ease=x=>x*x*(3-2*x),mix=(a,b,t)=>a+(b-a)*t,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-// The free drone arm sample redesigns itself as you scroll. The numbers come from the same math as the real tool.
-const plans=[k=>({length:140,width:30,thickness:Math.round(mix(2,5,k)*2)/2})],last=[];
-function redesign(i,k){const d={...samples[i].design,...plans[i](k)},key=JSON.stringify(d);if(last[i]===key)return;last[i]=key;$(`[data-diagram="${i}"]`).innerHTML=sampleDiagram(i,d);const r=evaluateSample(i,d),c=r.checks[0],e=$(`[data-read="${i}"]`);e.textContent=`${c.label}: ${c.value.toFixed(c.value<1?2:1)} ${c.unit}, limit ${+c.limit.toFixed(2)} ${c.unit}. ${c.pass?'Pass':'Fail'}`;e.classList.toggle('ok',c.pass);const l=$('.line');l.classList.toggle('ok',c.pass);if(c.pass)$('.mm').textContent=c.value.toFixed(1)}
+// The free drone arm sample redesigns itself as you scroll: the same 3D part, stress test and math as the real project page.
+const plan=k=>({...samples[0].design,length:140,width:30,thickness:Math.round(mix(2,5,k)*2)/2}),tests=new Map(),TOP=evaluateSample(0,plan(0)).checks[0].value;
+let last='',look=null;
+function redesign(k){const d=plan(k),key=JSON.stringify(d);if(last===key)return;last=key;const c=evaluateSample(0,d).checks[0],e=$('.read');e.innerHTML=`<b>${c.pass?'Pass':'Fail'}</b><span>Bends ${c.value.toFixed(1)} mm. The limit is ${c.limit.toFixed(1)} mm.</span><span>${d.length} mm long, ${d.thickness} mm thick</span>`;e.classList.toggle('ok',c.pass);const l=$('.line');l.classList.toggle('ok',c.pass);if(c.pass)$('.mm').textContent=c.value.toFixed(1);look?.(d,c.value)}
+async function bench(){try{const[{CadView,rampCSS},{simulate}]=await Promise.all([import('./cad.js'),import('./solve.js')]),v=new CadView(),box=$('.dia .cadbox'),q=samples[0].mission;v.place(box);v.a=.62;v.b=.4;box.querySelector('.scale').style.background=rampCSS;
+  const peak=simulate(q,plan(0),{fast:true}).peak;v.spin=0; // one colour scale for every version, so less stress looks like less stress
+  look=(d,mm)=>{const t=d.thickness;if(!tests.has(t))tests.set(t,{...simulate(q,d,{fast:true}),peak});v.show('structure',d,{mode:'fea',payload:'camera',sim:tests.get(t),mission:q});
+    // the part bends as far as its own numbers say, so the thin one droops and the thick one holds
+    const pose=v.anim,far=Math.min(1,mm/TOP);v.anim=s=>{if(!still)v.a=.62+.2*Math.sin(s*.5);pose(Math.acos(1-2*far*(still?1:.8+.2*Math.sin(s*2.4)))/1.6)}};
+  v.canvas.setAttribute('aria-label','3D stress test of the drone arm from the free project');const now=JSON.parse(last);look(now,evaluateSample(0,now).checks[0].value)}
+  catch(e){console.warn('3D is not available here',e);$('.dia .cadbox').innerHTML=sampleDiagram(0,JSON.parse(last))}}
+new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){o.disconnect();bench()}},{rootMargin:'120% 0px'}).observe($('.bench'));
 const at=(e,H)=>{const b=e.getBoundingClientRect();return cl(-b.top/Math.max(1,b.height-H))};
 const tunnel=$('.tunnel'),layers=$$('.layer'),sheets=$$('.sheet'),wall=$('.wall'),rows=$$('.rows p'),insta=$('.insta'),pitch=$('.pitch'),STEPS=3.75;
 let goal=0,cur=0,busy=false;
@@ -21,10 +30,10 @@ function door(t){const W=innerWidth,H=innerHeight,m=Math.min(W,H),far=Math.hypot
 function step(){busy=false;const H=innerHeight;cur+=(goal-cur)*.16;if(Math.abs(goal-cur)<.0008)cur=goal;door(cur);if(cur!==goal)tick()}
 function tick(){if(!busy){busy=true;requestAnimationFrame(step)}}
 function onScroll(){const H=innerHeight;goal=at(tunnel,H)*STEPS;tick();
-  redesign(0,ease(cl((-sheets[0].getBoundingClientRect().top+H*.12)/(H*.72))));
+  redesign(ease(cl((-sheets[0].getBoundingClientRect().top+H*.12)/(H*.72))));
   const w=at(wall,H);wall.style.setProperty('--w',w.toFixed(4));wall.style.setProperty('--ask',ease(cl((w-.5)/.22)).toFixed(4));for(const r of rows)r.style.setProperty('--x',((w-.5)*+r.dataset.v).toFixed(4));
   const f=at(insta,H),pre=cl(1-insta.getBoundingClientRect().top/H);insta.style.setProperty('--s',ease(cl(f/.62)).toFixed(4));insta.style.setProperty('--u',ease(pre).toFixed(4));}
-if(still){document.body.classList.add('calm');plans.forEach((_,i)=>redesign(i,1))}
+if(still){document.body.classList.add('calm');redesign(1)}
 else{addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();cur=goal;door(cur)}
 // How many internships each satellite company has on our list right now
 fetch('./internships.json').then(r=>r.json()).then(d=>{for(const b of $$('.fleet [data-co]')){const n=d.internships.filter(x=>x.company===b.dataset.co).length;if(n)b.querySelector('span').textContent=`${b.dataset.co==='Amazon Leo'?'Amazon':b.dataset.co}, ${n} internship${n>1?'s':''}`}}).catch(()=>{});
