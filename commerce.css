@@ -44,3 +44,4 @@
 .compare.seen .glow{transition:transform .5s 1.8s cubic-bezier(.3,1.7,.5,1)}.compare:not(.seen) .glow{transform:scale(.7)}.courtgo{margin-top:30px}.courtgo .button{background:#fbf3e4;color:#3a0a17;border-color:#fbf3e4}#account-card{scroll-margin-top:20px}
 @media(max-width:800px){.pricepair{gap:12px}.was{padding:14px 12px}.was s{font-size:28px}.was span,.glow span{font-size:13px}.glow{padding:18px 16px 16px}.glow strong{font-size:58px}.glow em{font-size:14px;right:-8px;top:-16px;padding:9px 11px}}
 @media(prefers-reduced-motion:reduce){.glow{animation:none;box-shadow:0 0 36px 10px #f3c55fb0}.compare .glow{transform:none!important}.was path{stroke-dashoffset:0!important;transition:none!important}}
+@media(max-width:800px){.pricepair{gap:9px}.was{padding:13px 9px}.was s{font-size:23px;padding:0 3px}.glow{padding:18px 12px 15px}.glow strong{font-size:clamp(36px,11vw,46px)}.glow span{font-size:12.5px}.glow em{right:-2px}}
