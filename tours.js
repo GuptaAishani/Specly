@@ -6,8 +6,8 @@ import {places,kinds,lookFor} from './tours-data.js';
 import {account,FREE,canWalk,isMember} from './access.js';
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const yt=id=>`https://www.youtube.com/watch?v=${id}`;
-// Videos can only play inside the page on a normal website, so a preview opens YouTube instead.
-const canEmbed=/github\.io$|specly/.test(location.hostname)||location.search.includes('embed');
+// Videos play on the TV inside the tour. Only a Claude preview has to open YouTube instead.
+const canEmbed=!/claude|usercontent/.test(location.hostname);
 let member=false;isMember().then(m=>{member=m;if(m)document.body.classList.add('is-member')});
 const tag=p=>FREE.includes(p.id)?'<b class="freetag">Free</b>':'<b class="studiotag">Full access</b>';
 let seen=[];try{seen=JSON.parse(localStorage.getItem('specly-tour-stamps')||'[]')}catch{}
@@ -149,9 +149,13 @@ async function next(d=1){if(busy||mode!=='hall')return;const n=hall.userData.n,t
   else await fly({p:[0,3,-hall.userData.L+9],y:0,t:.05},1700);hallCard();busy=false}
 async function leave(quiet){closeFilm();card('');await fade(true);const id=here.id,s=spots[id];mode='street';scene=street;hall=null;screens=[];spinners.length=0;bobbers.length=0;street.traverse(c=>{if(c.userData.spin)spinners.push(c);if(c.userData.bob)bobbers.push(c)});pos.set(-s.side*1.5,2.7,s.z);yaw=-s.side*Math.PI/2;pitch=.12;here=null;$('#leave').hidden=true;$('#jumpwrap').hidden=false;$('#hud').classList.remove('inside');history.replaceState(null,'',location.pathname+location.search);if(!quiet)streetCard(places.find(p=>p.id===id));await fade(false)}
 const portrait=()=>cam.aspect<.9;
-function play(i){const v=here.videos[i],f=$('#film');if(!canEmbed){open(yt(v[0]),'_blank','noopener');return}f.hidden=false;f.innerHTML=`<iframe title="${esc(v[1])}" src="https://www.youtube-nocookie.com/embed/${v[0]}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; fullscreen; picture-in-picture; gyroscope; accelerometer" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><a href="${yt(v[0])}" target="_blank" rel="noopener">Not playing? Open on YouTube</a>`;f.dataset.i=i;placeFilm()}
-function closeFilm(){const f=$('#film');f.hidden=true;f.innerHTML=''}
-function placeFilm(){const f=$('#film');if(f.hidden||mode!=='hall')return;const s=screens[+f.dataset.i];if(!s)return;const a=new T.Vector3(12.4,5.1+s.h/2,s.z-s.W/2).project(cam),b=new T.Vector3(12.4,5.1-s.h/2,s.z+s.W/2).project(cam),w=world.clientWidth,h=world.clientHeight,x=v=>(v+1)/2*w,y=v=>(1-v)/2*h;const l=Math.min(x(a.x),x(b.x)),t=Math.min(y(a.y),y(b.y));f.style.cssText=`left:${l}px;top:${t}px;width:${Math.abs(x(a.x)-x(b.x))}px;height:${Math.abs(y(a.y)-y(b.y))}px`}
+function play(i){const v=here.videos[i],f=$('#film');if(!canEmbed){open(yt(v[0]),'_blank','noopener');return}f.hidden=false;f.innerHTML=`<iframe title="${esc(v[1])}" src="https://www.youtube-nocookie.com/embed/${v[0]}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; fullscreen; picture-in-picture; gyroscope; accelerometer" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><a href="${yt(v[0])}" target="_blank" rel="noopener">Not playing? Open on YouTube</a>`;f.dataset.i=i;delete f.dataset.w;placeFilm()}
+function closeFilm(){const f=$('#film');f.hidden=true;f.innerHTML='';delete f.dataset.w}
+// Pins the player to the four corners of the TV, so it sits flat on the screen however you look around.
+function placeFilm(){const f=$('#film');if(f.hidden||mode!=='hall')return;const s=screens[+f.dataset.i];if(!s)return;cam.updateMatrixWorld();const w=world.clientWidth,h=world.clientHeight,V=new T.Vector3(),q=[[1,-1],[1,1],[-1,1],[-1,-1]].map(([u,k])=>{V.set(12.42,5.1+u*s.h/2,s.z+k*s.W/2).project(cam);return[(V.x+1)/2*w,(1-V.y)/2*h,V.z]});
+  const D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);if(!f.dataset.w||!flying&&Math.abs(D(q[0],q[1])/f.dataset.w-1)>.12){f.dataset.w=Math.max(200,Math.round(D(q[0],q[1])));f.dataset.h=Math.round(f.dataset.w*s.h/s.W)}
+  const W=+f.dataset.w,H=+f.dataset.h,[[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=q,dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3,n=dx1*dy2-dx2*dy1,g=(dx3*dy2-dx2*dy3)/n,k=(dx1*dy3-dx3*dy1)/n;
+  const m=[(x1-x0+g*x1)/W,(y1-y0+g*y1)/W,0,g/W,(x3-x0+k*x3)/H,(y3-y0+k*y3)/H,0,k/H,0,0,1,0,x0,y0,0,1];f.style.cssText=`left:0;top:0;width:${W}px;height:${H}px;transform-origin:0 0;transform:matrix3d(${m.map(v=>+v.toFixed(9)).join(',')})`}
 function begin(){if(started)return;started=true;$('#start').classList.add('off');$('#hud').hidden=false;count()}
 
 /* ---------- controls ---------- */
@@ -173,7 +177,7 @@ const gup=makeGuppy(new T.MeshPhysicalMaterial({vertexColors:true,roughness:.36,
 const fish={p:new T.Vector3(0,1.6,2),v:0,h:Math.PI/2,rest:0,ph:0,b:0,poke:-1e9,roll:0},FT=new T.Vector3(),FO=new T.Vector3();
 const near2=(a,b)=>a-Math.round((a-b)/(Math.PI*2))*Math.PI*2; // the angle a, written so it is the short way round from b
 function guide(dt,now){const inside=mode==='hall';if(gup.g.parent!==scene){scene.add(gup.g,bub.mesh,shade);bub.clear();fish.rest=0;fish.snap=1}
-  const a=yaw+lookX*.65,wait=!started&&!inside,D=inside?4.7:wait?(small?13:10):small?6.8:5.8,side=inside?-1.5:wait?(small?-2.6:3.6):0,E=wait?cam.position:pos;FT.set(E.x-Math.sin(a)*D+Math.cos(a)*side,Math.max(1.25,E.y-.95),E.z-Math.cos(a)*D-Math.sin(a)*side);FT.x+=Math.sin(now/900)*.32*Math.cos(a);FT.z-=Math.sin(now/900)*.32*Math.sin(a);
+  const a=yaw+lookX*.65,wait=!started&&!inside,D=inside?4.7:wait?(small?13:10):small?6.8:5.8,side=inside?-1.5:wait?(small?-2.6:3.6):0,E=wait?cam.position:pos;const tv=inside&&stop>0&&stop<=hall.userData.n&&!flying;FT.set(E.x-Math.sin(a)*D+Math.cos(a)*side,Math.max(1.25,E.y-(tv?2.15:.95)),E.z-Math.cos(a)*D-Math.sin(a)*side);FT.x+=Math.sin(now/900)*.32*Math.cos(a);FT.z-=Math.sin(now/900)*.32*Math.sin(a);
   FO.copy(fish.p);if(fish.snap||fish.p.distanceTo(FT)>16){fish.p.copy(FT);FO.copy(FT);fish.snap=0}else{fish.p.lerp(FT,1-Math.exp(-dt*5));const g=fish.p.distanceTo(FT);if(g>2.4)fish.p.lerp(FT,1-2.4/g)}const dx=fish.p.x-FO.x,dz=fish.p.z-FO.z,sp=dt>0?Math.hypot(dx,dz)/dt:0;fish.v+=(sp-fish.v)*Math.min(1,dt*6);
   // It always points the way you are going: into the screen for forward, round to face you for back. It keeps that direction when you stop.
   const ahead=dt>0?(-dx*Math.sin(a)-dz*Math.cos(a))/dt:0;fish.go=(fish.go||0)+(ahead-(fish.go||0))*Math.min(1,dt*10);if(fish.v>1.1)fish.rest=0;else fish.rest+=dt;

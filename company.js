@@ -5,7 +5,7 @@ import {FREE,isMember} from './access.js';
 // Project ideas are open for the free tour companies. The rest come with full access.
 const member=await isMember(),open=id=>member||FREE.includes(id);
 const lock='<svg class="namelock" viewBox="0 0 12 14" width="13" height="15" role="img" aria-label="Full access"><path d="M3 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="1" y="6" width="10" height="7.5" rx="1.8" fill="currentColor"/></svg>';
-const canEmbed=/github\.io$|specly/.test(location.hostname)||location.search.includes('embed');
+const canEmbed=!/claude|usercontent/.test(location.hostname);
 const main=document.querySelector('#main'),yt=id=>`https://www.youtube.com/watch?v=${id}`;
 const id=new URLSearchParams(location.search).get('c')||location.hash.slice(1),p=places.find(x=>x.id===id);
 const idea=([title,what,tools,say],tag)=>`<article class="idea"><span class="ideatag">${tag}</span><h3>${title}</h3><p>${what}</p><dl><dt>Tools</dt><dd>${tools}</dd><dt>What you can say</dt><dd>“${say}”</dd></dl></article>`;
