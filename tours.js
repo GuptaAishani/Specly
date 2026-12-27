@@ -3,7 +3,7 @@ import * as FX from './street-fx.js';
 import {makeGuppy,makeBubbles} from './guppy.js';
 await Promise.race([document.fonts.load('850 40px Anybody'),new Promise(r=>setTimeout(r,1800))]).catch(()=>{});
 import {places,kinds,lookFor} from './tours-data.js';
-import {FREE,canWalk,isMember} from './access.js';
+import {account,FREE,canWalk,isMember} from './access.js';
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const yt=id=>`https://www.youtube.com/watch?v=${id}`;
 // Videos can only play inside the page on a normal website, so a preview opens YouTube instead.
@@ -134,8 +134,8 @@ const card=(h,short)=>{const c=$('#card');c.className='tourcard'+(short?' short'
 function lockedCard(p){near=p;const v=p.videos[0];card(`<h2>${esc(p.name)}</h2><p>This walk-through comes with full access. It is free for your first 3 days, then US$15 a month. The video is always free.</p><div class="row"><a class="button rbf" href="./login.html?mode=signup&next=checkout">Try it free for 3 days</a><a class="button" href="./company.html?c=${p.id}#tour">Watch the video</a></div><p style="margin-top:12px">Free to walk: ${FREE.map(i=>`<button class="textbutton" data-visit="${i}">${esc(places.find(x=>x.id===i).name)}</button>`).join(', ')}</p><p style="margin-top:8px"><a href="./login.html">Already a member? Sign in</a></p>`)}
 function streetCard(p){near=p;card(p?`<h2>${esc(p.name)} ${tag(p)}</h2><p class="where">${esc(p.what)}</p><p>${esc(p.note)}</p><div class="row"><button class="button primary" data-enter="${p.id}">Walk in</button><a class="button" href="./company.html?c=${p.id}#projects">Explore projects</a></div>`:'')}
 let busy=false;
-async function goTo(id){if(busy)return;busy=true;begin();if(mode==='hall')await leave(true);const s=spots[id];closeFilm();const d=Math.abs(pos.z-s.z);await fly({p:[0,2.6,s.z+9],y:0,t:.03},Math.min(2600,500+d*14));await fly({p:[-s.side*1.5,2.7,s.z],y:-s.side*Math.PI/2,t:.12},900);jolt=performance.now();streetCard(places.find(p=>p.id===id));busy=false}
-async function enter(id){if(busy)return;const p=places.find(x=>x.id===id),s=spots[id];if(mode!=='street')return;if(Math.abs(pos.z-s.z)>6)await goTo(id);if(!await canWalk(id))return lockedCard(p);busy=true;card('');near=null;
+async function goTo(id){if(!await allowed())return;if(busy)return;busy=true;begin();if(mode==='hall')await leave(true);const s=spots[id];closeFilm();const d=Math.abs(pos.z-s.z);await fly({p:[0,2.6,s.z+9],y:0,t:.03},Math.min(2600,500+d*14));await fly({p:[-s.side*1.5,2.7,s.z],y:-s.side*Math.PI/2,t:.12},900);jolt=performance.now();streetCard(places.find(p=>p.id===id));busy=false}
+async function enter(id){if(!await allowed())return;if(busy)return;const p=places.find(x=>x.id===id),s=spots[id];if(mode!=='street')return;if(Math.abs(pos.z-s.z)>6)await goTo(id);if(!await canWalk(id))return lockedCard(p);busy=true;card('');near=null;
   await fly({p:[s.side*6,2.5,s.z],y:-s.side*Math.PI/2,t:.03},900);s.want=1;kick=calm?0:10;await new Promise(r=>setTimeout(r,calm?1:420));const f=fly({p:[s.side*(front+.6),2.5,s.z],y:-s.side*Math.PI/2,t:0},1300);setTimeout(()=>fade(true),calm?0:850);await f;await fade(true);
   hall=buildHall(p);scene=hall;mode='hall';here=p;stop=0;pos.set(0,2.7,12);yaw=0;pitch=0;s.want=0;stamp(p.id);history.replaceState(null,'','#'+p.id);$('#leave').hidden=false;$('#jumpwrap').hidden=true;$('#hud').classList.add('inside');fade(false);
   await fly({p:[.6,3,7],y:.06,t:.03},2300);hallCard();busy=false}
@@ -156,7 +156,9 @@ function begin(){if(started)return;started=true;$('#start').classList.add('off')
 
 /* ---------- controls ---------- */
 const walk=v=>{if(flying||busy)return;if(mode==='street')vel+=v;else if(Math.abs(v)>.02&&performance.now()-(walk.t||0)>900){walk.t=performance.now();next(v>0?1:-1)}};
-$('#go').onclick=async()=>{begin();busy=true;kick=calm?0:-24;await fly({p:[0,2.6,-9],y:0,t:.05},2200);busy=false};
+// Walking the street needs a free account. No payment.
+async function allowed(){if((await account()).signedIn)return true;const s=$('#start');s.classList.remove('off');s.innerHTML=`<h1>Make a free account<br><em>to walk in</em></h1><p>No card. No payment. Five company tours are free to keep.</p><a class="button rbf big" href="./login.html?mode=signup&next=tours">Create my free account</a><small>Already have one? <a href="./login.html?next=tours">Sign in</a></small>`;s.querySelector('a').focus({preventScroll:true});world.scrollIntoView({block:'start'});return false}
+$('#go').onclick=async()=>{if(!await allowed())return;begin();busy=true;kick=calm?0:-24;await fly({p:[0,2.6,-9],y:0,t:.05},2200);busy=false};
 world.addEventListener('wheel',e=>{if(!started||e.ctrlKey)return;if(mode==='street'&&pos.z<-len+GAP-8&&e.deltaY>0)return;e.preventDefault();walk(e.deltaY*.0011)},{passive:false});
 let drag=null;canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,m:0};canvas.setPointerCapture(e.pointerId)});
 canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;if(!started||flying)return;lookX=Math.max(-1.7,Math.min(1.7,lookX+dx*.0045));if(mode==='street'&&e.pointerType==='touch')walk(-dy*.0035)});
@@ -200,5 +202,5 @@ function frame(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
   if(visible){slow=slow*.95+Math.min(200,now-lastT)*.05;if(slow>36&&detail>-1&&now-t00>2500+(1-detail)*900||slow>120&&detail>-1&&now-t00>900){detail=slow>120?-1:detail-1;slow=20;renderer.setPixelRatio(detail>0?1.15:detail?.6:.9);size()}if(mode==='street'){cam.updateMatrixWorld();live(now)}renderer.render(scene,cam);placeFilm()}lastT=now;requestAnimationFrame(frame)}
 Promise.race([Promise.all([document.fonts.load('850 40px Anybody')]),new Promise(r=>setTimeout(r,1500))]).then(()=>requestAnimationFrame(frame));
 const want=()=>{const id=location.hash.slice(1);if(spots[id]&&here?.id!==id)goTo(id).then(()=>enter(id))};addEventListener('hashchange',want);want();
-const goBtn=$('#go');goBtn.disabled=false;goBtn.textContent='Start walking';globalThis.__tour={get detail(){return detail},set detail(v){detail=v},frame,sun,far,jet,cam,renderer,goTo,enter,next,play,leave,get busy(){return busy},pos};
+const goBtn=$('#go');account().then(a=>{goBtn.disabled=false;goBtn.textContent=a.signedIn?'Start walking':'Start free'});globalThis.__tour={get detail(){return detail},set detail(v){detail=v},frame,sun,far,jet,cam,renderer,goTo,enter,next,play,leave,get busy(){return busy},pos};
 }

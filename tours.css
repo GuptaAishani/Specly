@@ -23,5 +23,6 @@
 .tours-page .topbar{background:var(--hi);border:0}.hbtn,.jump,.stampcount{border-radius:999px}.jump select{border-radius:999px}.tourcard{border-top:0;border-radius:26px}.pads .hbtn{padding:0}.veil h1{font-size:clamp(27.2px,5.6vw,73.6px);font-weight:900;line-height:.92}.missing{border-radius:26px}.group{border-top-width:2px}
 #world:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,#1a040a66 100%)}#world>*{z-index:1}#scene{z-index:0;position:relative}.veil{background:linear-gradient(#26070e8c,#26070e14 55%,#26070e80)}
 .veil h1,.veil p,.veil small{text-shadow:0 2px 26px #26070e,0 0 6px #26070e99}
-.veil p{text-wrap:balance}
+.veil p{text-wrap:balance}.veil small a{color:#fff;font-weight:700}
 .button:disabled{opacity:.75;cursor:progress}
+.veil p{font-weight:600;text-shadow:0 1px 10px #26070e,0 0 3px #26070e}

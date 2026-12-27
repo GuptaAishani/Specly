@@ -1,3 +1,4 @@
+import './access.js';
 // Header, tabs and footer shared by the plain pages.
 export const header=here=>`<a class="brand" href="./">guppyfish</a><nav class="topright" aria-label="Main">${[['tours','Tours','./tours.html'],['projects','Projects','./projects.html'],['internships','Internships','./internships.html'],['signin','Sign in','./login.html']].map(([k,l,u])=>`<a class="navlink${k===here?' here':''}" href="${u}"${k===here?' aria-current="page"':''}>${l}</a>`).join('')}<a class="button small rbf" href="./commerce.html">Get full access</a></nav>`;
 export const projectTabs=here=>`<nav class="subtabs" aria-label="Projects"><a href="./projects.html"${here==='practice'?' aria-current="page"':''}>Practice projects</a><a href="./company.html"${here==='company'?' aria-current="page"':''}>Projects by company</a><a href="./role.html"${here==='role'?' aria-current="page"':''}>Projects by role</a></nav>`;

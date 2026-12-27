@@ -10,7 +10,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   },
 });
 
-async function hasMemberAccess(userId){
+async function memberStatus(userId){
   const { data, error } = await supabase
     .from('subscriptions')
     .select('status')
@@ -18,7 +18,7 @@ async function hasMemberAccess(userId){
     .in('status', ['trialing','active'])
     .maybeSingle();
   if(error) throw error;
-  return Boolean(data);
+  return data?.status || '';
 }
 
 try {
@@ -27,11 +27,12 @@ try {
 
   if(!session?.user){
     await import('./explore.js');
-  } else if(await hasMemberAccess(session.user.id)){
+  } else if(globalThis.SPECLY_STATUS = await memberStatus(session.user.id)){
     globalThis.SPECLY_COMMERCIAL = true;
     globalThis.SPECLY_USER_ID = session.user.id;
     globalThis.SPECLY_USER_EMAIL = session.user.email || "";
     globalThis.SPECLY_SUPABASE = supabase;
+    globalThis.SPECLY_OPENED = session.user.user_metadata?.solutions_opened || [];
     await import('./app.js');
   } else {
     globalThis.SPECLY_USER_ID = session.user.id;

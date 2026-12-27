@@ -14,6 +14,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
 const card = document.querySelector('#auth-card');
 const messageBox = document.querySelector('#auth-message');
 const params = new URLSearchParams(location.search);
+const PLACES = { tours: './tours.html', internships: './internships.html', projects: './projects.html' };
 let mode = params.get('mode') || 'signin';
 let routing = false;
 let recoveryMode = mode === 'recovery';
@@ -55,7 +56,7 @@ function bindCommon(){
 function renderSignIn(){
   card.innerHTML = `${authTabs('signin')}
     <h2>Welcome back.</h2>
-    <p class="auth-subtitle">Sign in to your guppyfish account. Active members go straight back to the project studio.</p>
+    <p class="auth-subtitle">Sign in to your guppyfish account. Sign in to get back to your tours and projects.</p>
     <form id="signin-form">
       <label for="signin-email">Email</label>
       <input id="signin-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
@@ -72,7 +73,7 @@ function renderSignIn(){
 function renderSignUp(){
   card.innerHTML = `${authTabs('signup')}
     <h2>Create your guppyfish account.</h2>
-    <p class="auth-subtitle">One account keeps your sign-in, membership, and billing access together.</p>
+    <p class="auth-subtitle"><strong>It is free. No card, no payment.</strong> Your account opens five company tours right away. You only pay if you choose full access later.</p>
     <form id="signup-form">
       <label for="signup-name">Name</label>
       <input id="signup-name" name="name" type="text" autocomplete="name" maxlength="80" placeholder="Your name">
@@ -158,9 +159,10 @@ async function routeAfterAuth(user){
       location.replace('./commerce.html');
       return;
     }
+    if(Object.hasOwn(PLACES, next || '')){ location.replace(PLACES[next]); return; }
     const subscription = await getSubscription(user.id);
     if(subscription && ['trialing','active'].includes(subscription.status)) location.replace('./projects.html');
-    else location.replace('./commerce.html');
+    else location.replace('./tours.html');
   }catch(error){
     routing = false;
     console.error(error);
