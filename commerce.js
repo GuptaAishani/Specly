@@ -42,7 +42,7 @@ function renderSignedOut() {
   card.innerHTML = `
     <img class="card-fish" src="./guppy.svg" alt="" width="150" height="92">
     <h2>Make a free account first.</h2>
-    <p>No card, no payment. You get five company tours and three practice projects right away. Then you can see the price${DEAL_ON?' and your discount':''} and decide.</p>
+    <p>No card, no payment. You get five company tours and three practice projects right away. Full access is ${usd(price())} a month${DEAL_ON?` with code ${DEAL.code}`:''} when you want it.</p>
     <div class="actions">
       <a class="button primary" href="./login.html?mode=signup&next=checkout">Create my free account</a>
       <a class="button ghost" href="./login.html?next=account">Sign in</a>
