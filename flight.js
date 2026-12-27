@@ -65,11 +65,10 @@ export function flight(root){
       fragmentShader:`varying vec3 k,N;uniform vec3 L;void main(){gl_FragColor=vec4(k*(.62+.42*step(0.,dot(normalize(N),L))),1.);}`}));sats.frustumCulled=false;sats.rotation.x=.25;scene.add(sats)}
 
   // solar system: Earth stays where it is, the rest is built around it
-  const F=5.45,sol=new T.Group(),bodies={},defs=[['sun',0,5.2,0,['#fbeccd','#f0cf98','#dfa56a','#c97a52'],{glow:1,freq:2.6}],['mercury',7.6,.3,24,['#d9c2b0','#b99a8c','#96786f','#6f5660']],['venus',9.6,.52,-15,['#f3e0bd','#e2bf8c','#cf9b66','#b87a50'],{stripe:.6}],['earth',12,.55,0],['mars',14.2,.4,16,['#d9826a','#bd5648','#9a3539','#77222d']],['jupiter',18.2,1.65,9,['#f6e6cf','#dca888','#b5624f','#fdf6ea'],{stripe:1,freq:2.8}],['saturn',23,1.25,-7,['#f7e8c9','#e6c794','#cfa066','#f1dcb3'],{stripe:1,freq:1.6}],['uranus',27,.85,innerWidth<innerHeight*.95?-6:12,['#e9e8cf','#cfd0ab','#b0b288','#dcdcbc'],{stripe:.9,freq:1.2}],['neptune',30.2,.82,-10,['#d3a3a8','#b4717b','#8f4553','#c58d94'],{stripe:.9,freq:2}]];
+  const F=5.45,sol=new T.Group(),bodies={},defs=[['earth',12,.55,0]];
   for(const[id,d,r,a,c,o]of defs){const an=a*Math.PI/180,pos=new T.Vector3(Math.cos(an)*d,0,Math.sin(an)*d);bodies[id]={pos,r};if(id!=='earth'){const m=new T.Mesh(new T.SphereGeometry(r,48,32),ink(c,o));m.position.copy(pos);m.rotation.z=.2;sol.add(m);bodies[id].mesh=m}
     if(d){const L=new T.LineLoop(new T.BufferGeometry().setFromPoints(Array.from({length:200},(_,i)=>new T.Vector3(Math.cos(i/200*6.2832)*d,0,Math.sin(i/200*6.2832)*d))),new T.LineBasicMaterial({color:'#d9a79a',transparent:true,opacity:.4}));sol.add(L)}}
-  {const g=new T.RingGeometry(1.6,2.75,80,1),m=new T.Mesh(g,new T.ShaderMaterial({side:T.DoubleSide,vertexShader:'varying vec3 o;void main(){o=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 o;void main(){float r=length(o.xy);if(r>2.2&&r<2.3)discard;gl_FragColor=vec4(mix(vec3(.93,.80,.58),vec3(.80,.50,.44),step(.5,fract(r*4.3))),1.);}'}));m.position.copy(bodies.saturn.pos);m.rotation.set(-1.15,.25,0);sol.add(m)}
-  const solar=new T.Group();sol.position.copy(bodies.earth.pos).negate();solar.add(sol);solar.scale.setScalar(F);scene.add(solar);
+  const solar=new T.Group();sol.position.copy(bodies.earth.pos).negate();solar.scale.setScalar(F);scene.add(solar);
 
   flame=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{t:time,p:{value:0}},vertexShader:'varying vec2 v;uniform float t,p;void main(){v=uv;vec3 q=position;float d=uv.y;q.xz*=1.+.12*sin(q.y*9.+t*40.)*(1.-d);q.y*=p*(1.+.07*sin(t*31.));gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.);}',
     fragmentShader:'varying vec2 v;uniform float t,p;void main(){float d=1.-v.y;vec3 k=mix(vec3(1.,.99,.93),vec3(.97,.83,.56),smoothstep(.1,.16,d));k=mix(k,vec3(.88,.52,.32),smoothstep(.4,.46,d));k=mix(k,vec3(.62,.13,.22),smoothstep(.72,.78,d));gl_FragColor=vec4(k,min(1.,p*3.));}'});
@@ -78,11 +77,12 @@ export function flight(root){
   // words that follow things in the scene
   let order=0;const names=$$('[data-rocket]').map(e=>({e,r:rockets.find(r=>r.key===e.dataset.rocket),i:order++})),tags=$$('[data-part]').map(e=>({e,p:all.find(p=>p.tag===e.dataset.part)})),worlds=$$('[data-world]').map(e=>({e,b:bodies[e.dataset.world]}));
   const caps=$$('[data-in]').map(e=>({e,a:+e.dataset.in,b:+e.dataset.out}));
-  const IN=4.4,titleEl=$('.title'),letters=[];let it=0,lastSec=0,swim=0,nextB=1,settled=false;
+  // how far the page is scrolled -> where the film is. The launch runs straight into the parts.
+  const PATH=[[0,0],[.09,.05],[.27,.315],[.62,.575],[.84,.785],[1,.845]],IN=4.4,titleEl=$('.title'),letters=[];let it=0,lastSec=0,swim=0,nextB=1,settled=false;
   let q=0,W=1,H=1,tall=false,p=0,to=0,dirty=true,seen=true,mx=0,my=0,sx=0,sy=0,pick=-1,pk=0;
   const hand=$('.fleet');hand?.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,off=pick===i;pick=off?-1:i;if(!off)sats.material.uniforms.pick.value=i;hand.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b&&!off))});
   const size=()=>{W=stage.clientWidth;H=stage.clientHeight;tall=W/H<.95;ren.setPixelRatio(q?(q===1?1.1:.8):Math.min(devicePixelRatio||1,tall?1.75:1.6));ren.setSize(W,H,false);cam.aspect=W/H;sky.size();dirty=true;read()};
-  const read=()=>{const b=root.getBoundingClientRect();to=still?0:cl(-b.top/(b.height-H))};
+  const read=()=>{const b=root.getBoundingClientRect();const u=still?0:cl(-b.top/(b.height-H));let i=0;while(i<PATH.length-2&&u>=PATH[i+1][0])i++;const[a0,p0]=PATH[i],[a1,p1]=PATH[i+1];to=p0+(p1-p0)*(u-a0)/(a1-a0)};
   addEventListener('scroll',read,{passive:true});addEventListener('resize',size);addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5}},{passive:true});
   new IntersectionObserver(e=>seen=e[0].isIntersecting).observe(stage);
 
@@ -100,12 +100,12 @@ export function flight(root){
       if(p<.58){gx=hx;gy=(tall?13.4:6.9)+Math.sin(sec*1.3)*.25;gz=-1.6;sc=tall?.36:.46;
         // chases the launch, then circles the rocket while it comes apart
         const ch=ss(.06,.15,p),ci=ss(.265,.34,p),bye=ss(.55,.58,p);gx=mix(gx,tall?-3.1:-8.6,ch);gy=mix(gy,lift*TOP+(tall?9:6.2)+Math.sin(sec*2.1)*.35,ch);gz=mix(gz,1.5,ch);sc=mix(sc,tall?.55:.8,ch);rz=mix(rz,.95+Math.sin(sec*2.3)*.12,ch);
-        if(ci>0){const A0=sec*.55,R0=tall?1.75:3.1,ts=rockets[6].tall/2,wk=ss(.325,.585,p);gx=mix(gx,Math.cos(A0)*R0,ci);gz=mix(gz,Math.sin(A0)*R0,ci);gy=mix(gy,TOP+4+mix(ts-2.2,-ts+2.4,wk)+Math.sin(sec*.9)*1.3,ci);sc=mix(sc,tall?.26:.42,ci);rz=mix(rz,Math.cos(sec*.9)*.22,ci);let h=-A0-Math.PI/2;h=((h%6.2832)+9.4248)%6.2832-3.1416;ryy=h*ci}
+        if(ci>0){const A0=sec*.55,R0=tall?1.75:3.1,ts=rockets[6].tall/2,wk=ss(.325,.585,p);gx=mix(gx,tall?Math.cos(A0)*.75-.45:Math.cos(A0)*R0,ci);gz=mix(gz,Math.sin(A0)*R0,ci);gy=mix(gy,TOP+4+mix(ts-2.2,-ts+2.4,wk)+Math.sin(sec*.9)*1.3,ci);sc=mix(sc,tall?.2:.42,ci);rz=mix(rz,Math.cos(sec*.9)*.22,ci);let h=-A0-Math.PI/2;h=((h%6.2832)+9.4248)%6.2832-3.1416;ryy=h*ci}
         if(bye>0){gx=mix(gx,tall?-14:-24,bye);gy=mix(gy,TOP+4,bye);sc=mix(sc,big,bye);ryy*=1-bye;gz*=1-bye}
         if(intro){const back=ss(IN-1.5,IN,it),inn=ss(0,1.15,it),gag=ss(1.1,1.5,it)*(1-ss(1.55,1.7,it)),blow=ss(1.5,1.62,it)*(1-ss(2.75,3.0,it)),B=tall?1.55:2.25;
           const ix=mix(tall?-13:-27,0,inn)-blow*.5,iy=(tall?8.2:6.2)+Math.sin(it*5)*.35*(1-blow),iz=5,is=B*(1+.16*gag);gx=mix(ix,gx,back);gy=mix(iy,gy,back);gz=mix(iz,gz,back);sc=mix(is,sc,back);ryy=mix(-.95*ss(.5,1.2,it),0,back);rz=(gag*Math.sin(it*46)*.09+blow*(.10+Math.sin(it*38)*.05))*(1-back);op=blow*.95+.10*gag;sq=1+gag*.2-blow*.06}}
       else{gx=mix(tall?-14:-24,tall?-2.3:-5.4,gu);gy=TOP+4+Math.sin(sec*1.4)*.18;sc=big*(1+.22*full+.05*Math.sin(p*900)*(mg>0&&mg<1?1:0));op=ss(.60,.63,p)*(1-ss(.688,.70,p))+.5*ss(.70,.712,p)*(1-ss(.745,.76,p));
-        if(go>0){const a=sec*.4,ox=C.x+Math.cos(a)*4.5,oy=C.y+Math.cos(a)*1.1,oz=Math.sin(a)*4.5;gx=mix(gx,ox,go);gy=mix(gy,oy,go);gz=mix(0,oz,go);sc=mix(sc,.3,go);ryy=go*(-a-Math.PI/2);
+        if(go>0){const a=sec*.4,ox=C.x+Math.cos(a)*3.9,oy=C.y+Math.cos(a)*1.1,oz=Math.sin(a)*3.9;gx=mix(gx,ox,go);gy=mix(gy,oy,go);gz=mix(0,oz,go);sc=mix(sc,.27,go);ryy=go*(-a-Math.PI/2);
           if(so>0){const F0=5.45;gx=mix(gx,tall?-19:C.x+5.2*F0,so);gy=mix(gy,C.y+(tall?-3.4*F0:3.6*F0),so);gz=mix(gz,tall?6:0,so);sc=mix(sc,tall?4.6:5.6,so);ryy=mix(((ryy%6.2832)+9.4248)%6.2832-3.1416,-.25,so)}}
         if(go<=0)ryy=-.28*gu}
       swim+=dt*(intro&&it<1.2||p>.06&&p<.3?1.5:.85);gup.tick(swim,intro&&it>1.1&&it<2.9?.35:1);
@@ -114,7 +114,7 @@ export function flight(root){
       nextB-=dt;if(nextB<0&&!(mg>0&&mg<1)){const burst=intro&&it>1.5&&it<2.9;nextB=burst?.03:.16+Math.random()*.22;const f=burst?7:1.4,dx=Math.cos(ryy),dz=-Math.sin(ryy);bub.emit(MO.x+dx*sc*.4,MO.y,MO.z+dz*sc*.4,sc*(burst?.30:.26),dx*sc*f+(burst?(Math.random()-.5)*14:0),burst?(Math.random()-.3)*9:0,dz*sc*f)}
       bub.tick(dt)}
     // rockets
-    const mid=TOP+4,push=ss(.30,.35,p)*(1-ss(.585,.62,p)),half=tan*fit(10.5,9)*cam.aspect;let show=mg<1;
+    const mid=TOP+4,push=ss(.27,.33,p)*(1-ss(.585,.62,p)),half=tan*fit(10.5,9)*cam.aspect;let show=mg<1;
     for(const r of rockets){const lag=(Math.abs(r.x)+(r.key==='starship'?.8:0))*.38*(1-ex)*ss(.08,.15,p),y0=lift*TOP-lag*Math.min(1,lift*7),spread=(tall?.66:cl(cam.aspect/1.62,1,1.42))+ex*(tall?1.84:.75),X=r.x*spread+Math.sign(r.x)*push*(tall?4:Math.max(4,half+2.8-(r.x<0?4.8:4.1))),ry=ex*sec*.12+ex*r.x+(p>.2?0:0);const co=Math.cos(ry),si=Math.sin(ry);
       const shake=igni*(1-ex)*.012;
       for(const q of r.parts){const e=cl(ex*1.35-q.seed*.35);const ey=e*e*(3-2*e);let hx=mix(q.home.x,q.ex[0],ey),hz=mix(q.home.z,q.ex[2],ey),hy=mix(q.home.y+y0,q.ex[1]-r.tall/2+mid,ey);
@@ -134,7 +134,7 @@ export function flight(root){
     sx+=(mx-sx)*.06;sy+=(my-sy)*.06;
     const hero=[0,tall?6.1:5.3,tall?fit(27,12.2):fit(17.6,26.4)],climb=[0,lift*TOP+(tall?7.2:4.6),tall?fit(25,11):fit(17,24)];
     const tallS=rockets[6].tall/2,walk=ss(.325,.585,p),partsK=[tall?1.05:0,mid+mix(tallS-2.2,-tallS+2.4,walk),tall?fit(10.5,5.2):fit(10.5,9)];
-    const whole=[0,mid,tall?fit(26,13):fit(22,26)],orbit=[tall?0:-2.95,C.y+(tall?-2.1:0),tall?fit(12,8.4):fit(8.6,11)];
+    const whole=[0,mid,tall?fit(26,13):fit(22,26)],orbit=[tall?0:-2.95,C.y+(tall?-3.5:0),tall?fit(13.6,8.6):fit(8.6,11)];
     let a=ss(.06,.2,p),x=mix(hero[0],climb[0],a),y=mix(hero[1],climb[1],a),d=mix(hero[2],climb[2],a);
     for(const[k,g]of[[partsK,ss(.265,.345,p)],[whole,ss(.585,.64,p)],[orbit,ss(.70,.775,p)]]){x=mix(x,k[0],g);y=mix(y,k[1],g);d=Math.exp(mix(Math.log(d),Math.log(k[2]),g))}
     let el=0;if(so>0){const c=(tall?14.8:14.4)-12,sD=(tall?fit(33,13):fit(16,35.5))*F;d=Math.exp(mix(Math.log(d),Math.log(sD),so));const off=c*F*so;x=mix(x,tall?0:c*F,so);y=mix(y,C.y+(tall?-c*F:-.4*F),so);el=so*.42}
@@ -150,7 +150,7 @@ export function flight(root){
     root.style.setProperty('--p',p.toFixed(4));root.classList.toggle('dark',(p>.17&&p<.285)||p>.635);root.classList.toggle('far',p>.9);
     for(const c of caps){const o=ss(c.a,c.a+.022,p)*(1-ss(c.b-.022,c.b,p));const f=c.a<=0?(1-ss(c.b-.03,c.b,p))*(c.e===titleEl?1:said):o;c.e.style.opacity=f;c.e.style.visibility=f<.01?'hidden':'visible';c.e.style.setProperty('--o',f)}
     const nm=(1-ss(.05,.085,p))*said;for(const n of names){const[X,Y]=scr(n.r.X,tall?(n.i%2?-1.05:-.4):-.42,0);n.e.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) translateX(-50%)`;n.e.style.opacity=nm;n.e.style.visibility=nm<.01||X<(tall?26:30)||X>W-30?'hidden':'visible'}
-    const tg=ss(.335,.36,p)*(1-ss(.585,.605,p));for(const g of tags){const m=g.p.mesh.position,[X,Y]=scr(m.x+(tall?.45:.62),m.y,m.z),o=tg*(1-ss(H*.27,H*.4,Math.abs(Y-H*(tall?.42:.52))));g.X=Math.min(X,W-(tall?218:0));g.Y=Y;g.o=o}{const L=tags.filter(g=>g.o>.02).sort((a,b)=>a.Y-b.Y),gap=62;for(const g of L)g.y=g.Y;for(let n=0;n<6;n++)for(let i=1;i<L.length;i++){const d=gap-(L[i].y-L[i-1].y);if(d>0){L[i-1].y-=d/2;L[i].y+=d/2}}for(const g of tags){const v=g.o>.02;g.e.style.visibility=v?'visible':'hidden';if(!v)continue;const lw=tall?26:66,dy=g.Y-g.y;g.e.style.transform=`translate(${g.X.toFixed(1)}px,${g.y.toFixed(1)}px)`;g.e.style.opacity=g.o;g.e.style.setProperty('--ang',(-Math.atan2(dy,lw)*57.296).toFixed(1)+'deg');g.e.style.setProperty('--len',(Math.hypot(lw,dy)/lw).toFixed(3))}}
+    const tg=ss(.335,.36,p)*(1-ss(.585,.605,p));for(const g of tags){const m=g.p.mesh.position,[X,Y]=scr(m.x+(tall?.45:.62),m.y,m.z),o=tg*(1-ss(H*.27,H*.4,Math.abs(Y-H*(tall?.42:.52))));g.X=Math.min(X,W-(tall?218:0));g.Y=Y;g.o=o}{const L=tags.filter(g=>g.o>.02).sort((a,b)=>a.Y-b.Y),gap=tall?98:76;for(const g of L)g.y=g.Y;for(let n=0;n<6;n++)for(let i=1;i<L.length;i++){const d=gap-(L[i].y-L[i-1].y);if(d>0){L[i-1].y-=d/2;L[i].y+=d/2}}for(const g of tags){const v=g.o>.02;g.e.style.visibility=v?'visible':'hidden';if(!v)continue;const lw=tall?26:66,dy=g.Y-g.y;g.e.style.transform=`translate(${g.X.toFixed(1)}px,${g.y.toFixed(1)}px)`;g.e.style.opacity=g.o;g.e.style.setProperty('--ang',(-Math.atan2(dy,lw)*57.296).toFixed(1)+'deg');g.e.style.setProperty('--len',(Math.hypot(lw,dy)/lw).toFixed(3))}}
     const wo=ss(.94,.97,p);for(const w of worlds){const s=solar.scale.x;v.copy(w.b.pos).sub(bodies.earth.pos);if(tall)v.set(v.z?0+v.y:v.y,-v.x,v.z);const bx=C.x+(tall?0:v.x*s),by=C.y+(tall?v.y*s:0),bz=v.z*s,rr=w.b.r*s;const q=tall?scr(bx+rr+(w.e.dataset.world==='saturn'?.75*s:0),by,bz):scr(bx,by-rr*1.15-(w.e.dataset.world==='saturn'?.95*s:0),bz);w.e.style.transform=tall?`translate(${(q[0]+12).toFixed(1)}px,${q[1].toFixed(1)}px) translateY(-50%)`:`translate(${q[0].toFixed(1)}px,${(q[1]+8).toFixed(1)}px) translateX(-50%)`;w.e.style.opacity=wo;w.e.style.visibility=wo<.02?'hidden':'visible'}
   }
   // the title is thrown out letter by letter, so each one needs its resting place
