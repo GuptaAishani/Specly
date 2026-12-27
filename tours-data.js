@@ -1,5 +1,5 @@
 // Every place on the street. To add one: copy a line, change the words, paste the YouTube id.
-// kind: rocket | station | satellite | aircraft | engine | drone | nasa      sample: which free Specly project fits (0 structure, 1 vibration, 2 cooling)
+// kind: rocket | station | satellite | aircraft | engine | drone | nasa      sample: which free guppyfish project fits (0 structure, 1 vibration, 2 cooling)
 export const places=[
 {id:'spacex',name:'SpaceX',kind:'rocket',where:'Starbase, Texas',what:'Starship factory',sample:0,videos:[['t705r8ICkRw','Starbase factory tour with Elon Musk, part 1']],note:'Elon Musk walks through the Starship factory with Everyday Astronaut (2021).'},
 {id:'blue-origin',name:'Blue Origin',kind:'rocket',where:'Cape Canaveral, Florida',what:'New Glenn factory',sample:0,videos:[['rsuqSn7ifpU','Inside the New Glenn factory with Jeff Bezos'],['GKhwfF8jirU','Engine production facility, Huntsville, Alabama']],note:'One tour of the rocket factory in Florida, one of the engine plant in Alabama.'},

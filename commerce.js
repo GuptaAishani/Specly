@@ -33,9 +33,9 @@ async function getSubscription(userId){
 
 function renderSignedOut() {
   card.innerHTML = `
-    <p class="eyebrow">Specly account</p>
+    <p class="eyebrow">guppyfish account</p>
     <h2>Sign in to continue.</h2>
-    <p>Specly now uses a normal account login. Sign in with your email and password to access an existing membership or continue to checkout.</p>
+    <p>guppyfish now uses a normal account login. Sign in with your email and password to access an existing membership or continue to checkout.</p>
     <div class="actions">
       <a class="button primary" href="./login.html?next=account">Sign in →</a>
       <a class="button ghost" href="./login.html?mode=signup&next=checkout">Create account</a>
@@ -55,7 +55,7 @@ function renderCheckout(user, hasUsedTrial=false) {
       <label class="consent-label"><input name="accepted" type="checkbox" required><span>${trialCopy} I also agree to the <a href="./terms.html" target="_blank" rel="noopener">Terms</a> and acknowledge the <a href="./privacy.html" target="_blank" rel="noopener">Privacy Policy</a> and <a href="./refund.html" target="_blank" rel="noopener">Refund &amp; Cancellation Policy</a>.</span></label>
       <button class="button primary" type="submit">Continue to secure checkout →</button>
     </form>
-    <small>Payment details are collected by Stripe. Specly never receives your full card number.</small>
+    <small>Payment details are collected by Stripe. guppyfish never receives your full card number.</small>
     <div class="actions"><a class="textbutton" href="./login.html?mode=set-password&next=account">Set / change password</a><button class="textbutton" id="signout-button" type="button">Sign out</button></div>`;
   setBusy(false);
   $("#checkout-form")?.addEventListener("submit", handleCheckout);
@@ -68,10 +68,10 @@ function renderMember(user, subscription){
   card.innerHTML=`
     <ol class="account-steps" aria-label="Account setup"><li>1. Email</li><li>2. Checkout</li><li aria-current="step">3. Build</li></ol>
     <p class="eyebrow">Membership ${trialing?'introductory access':'active'}</p>
-    <h2>${trialing?'Your first 3 days are active.':'Your Specly membership is active.'}</h2>
+    <h2>${trialing?'Your first 3 days are active.':'Your guppyfish membership is active.'}</h2>
     <p>Signed in as <strong>${esc(user.email||'')}</strong>.</p>
     ${end?`<p>${trialing?'First 3 days end':'Current billing period ends'} <strong>${esc(formatDate(end))}</strong>${subscription.cancel_at_period_end?' · cancellation scheduled':''}.</p>`:''}
-    <p class="returning-member-note">You can close Specly and come back anytime. This browser keeps your session when possible; if you are signed out later, use this same email to regain access.</p>
+    <p class="returning-member-note">You can close guppyfish and come back anytime. This browser keeps your session when possible; if you are signed out later, use this same email to regain access.</p>
     <div class="actions">
       <a class="button primary" href="./projects.html">Open member studio →</a>
       <button class="button ghost" id="portal-button" type="button">Manage billing</button>

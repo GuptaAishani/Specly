@@ -3,13 +3,13 @@
 import * as T from './vendor/three.module.min.js';
 const V=T.Vector2,TAU=Math.PI*2;
 const W='#fbf5ea',K='#2c0a14',STEEL='#c9bdb2',ORANGE='#b4502f',GOLD='#cf9f55',GREEN='#a9aa82',COPPER='#c07a55',RED='#8c1730',BLUE='#7a1a31',GREY='#94827c';
-const lathe=(pts,n=30,a=0,l=TAU)=>new T.LatheGeometry(pts.map(p=>new V(Math.max(p[0],.0005),p[1])),n,a,l);
+export const lathe=(pts,n=30,a=0,l=TAU)=>new T.LatheGeometry(pts.map(p=>new V(Math.max(p[0],.0005),p[1])),n,a,l);
 const tube=(r,y0,y1,n)=>lathe([[r,y0],[r,y1]],n);
 const cone=(r0,r1,y0,y1,n)=>lathe([[r0,y0],[r1,y1]],n);
 const capsule=(r,y0,y1,n=26)=>{const p=[],c=r*.55;for(let i=0;i<=6;i++){const a=i/6*Math.PI/2;p.push([Math.sin(a)*r,y0+c-Math.cos(a)*c])}for(let i=0;i<=6;i++){const a=i/6*Math.PI/2;p.push([Math.cos(a)*r,y1-c+Math.sin(a)*c])}return lathe(p,n)};
 const ogive=(r,y0,h,n=30,a=0,l=TAU)=>{const p=[];for(let i=0;i<=12;i++){const t=i/12;p.push([r*Math.sqrt(1-Math.pow(t,2.1)),y0+h*t])}return lathe(p,n,a,l)};
-const box=(w,h,d,x,y,z)=>new T.BoxGeometry(w,h,d).translate(x,y,z);
-const plate=(pts,d)=>{const s=new T.Shape(pts.map(p=>new V(...p)));return new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false}).translate(0,0,-d/2)};
+export const box=(w,h,d,x,y,z)=>new T.BoxGeometry(w,h,d).translate(x,y,z);
+export const plate=(pts,d)=>{const s=new T.Shape(pts.map(p=>new V(...p)));return new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false}).translate(0,0,-d/2)};
 const at=(g,x,z)=>g.translate(x,0,z);
 const around=(n,f,off=0)=>Array.from({length:n},(_,i)=>f(off+i/n*TAU,i)).flat();
 const turn=(g,a)=>g.rotateY(-a);
@@ -20,7 +20,7 @@ const ringOf=(n,R,off=0)=>Array.from({length:n},(_,i)=>[Math.cos(off+i/n*TAU)*R,
 const roll=(r,y0,y1,n,a,b)=>Array.from({length:n},(_,i)=>[lathe([[r,y0],[r,y1]],Math.ceil(28/n),i/n*TAU,TAU/n),i%2?a:b]);
 const sat=(r,y)=>[[box(r*1.1,r*1.5,r*1.1,0,y+r*.75,0),GOLD],[box(r*.5,r*1.3,r*.06,r*.0,y+r*.8,r*.62),BLUE],[cone(r*.1,r*.55,y+r*1.5,y+r*1.9,18),W]];
 
-function merge(prims){
+export function merge(prims){
   const P=[],N=[],C=[];
   for(const [g,c] of prims){const q=g.index?g.toNonIndexed():g;if(!q.attributes.normal)q.computeVertexNormals();P.push(q.attributes.position.array);N.push(q.attributes.normal.array);const k=new T.Color(c),a=new Float32Array(q.attributes.position.count*3);for(let i=0;i<a.length;i+=3){a[i]=k.r;a[i+1]=k.g;a[i+2]=k.b}C.push(a)}
   const cat=L=>{const o=new Float32Array(L.reduce((s,a)=>s+a.length,0));let i=0;for(const a of L){o.set(a,i);i+=a.length}return new T.BufferAttribute(o,3)};

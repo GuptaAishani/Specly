@@ -58,7 +58,7 @@ input[type=range]{accent-color:var(--ink)}.sample-slider{accent-color:var(--ink)
 @view-transition{navigation:auto}::view-transition-old(root){animation:.28s ease-in both out}::view-transition-new(root){animation:.42s cubic-bezier(.2,.8,.2,1) both in}@keyframes out{to{clip-path:circle(0 at 50% 0);opacity:0}}@keyframes in{from{clip-path:circle(0 at 50% 100%)}to{clip-path:circle(150% at 50% 100%)}}
 body{position:relative}.pagesky{position:absolute;inset:0 0 auto;width:100%;height:var(--sky,440px);z-index:-1;display:block;clip-path:ellipse(92% 100% at 50% 0)}
 .has-sky .topbar{background:none;border:0}.has-sky{isolation:isolate}
-.brand,.membership-brand,.legal-brand,.auth-brand,.login-brand{background:none!important;padding:0!important;font-weight:900;font-stretch:130%;letter-spacing:-.05em}
+.brand,.membership-brand,.legal-brand,.auth-brand,.login-brand{background:none!important;padding:0!important;font-weight:900;font-stretch:115%;letter-spacing:-.05em}
 .navlink,.navlink:hover,.navlink.here,a.navlink.here{border:0;background:linear-gradient(currentColor,currentColor) 0 100%/0 3px no-repeat;transition:background-size .25s}.navlink:hover,a.navlink.here{background-size:100% 3px}
 .button,.circlebutton,.topright .button{border-radius:999px!important}.button.rbf,.topright .button.rbf{padding-left:20px}.button.rbf:before{display:none}.button.big.rbf{padding-left:26px}.button{transition:background-color .2s,color .2s,font-stretch .25s}
 h1,.cohead h1,.workspacehead h1{font-stretch:108%;text-wrap:balance}
@@ -72,3 +72,6 @@ h1,.cohead h1,.workspacehead h1{font-stretch:108%;text-wrap:balance}
 .auth-page.has-sky{--sky:100%;--skym:100%;background:none!important}.auth-page .pagesky{clip-path:none}.auth-header,.membership-header,.legal-header,.has-sky .auth-header{background:none;border:0!important}.membership-layout{position:relative}.has-sky .plan-card{background:#fff;border-width:2px}
 .has-sky .rolelist{background:#fff;border:0;border-radius:28px;padding:6px 18px;margin-top:-34px;position:relative;box-shadow:0 12px 34px #3a0a171f}.has-sky .rolelist a:last-child{border-bottom:0}
 .auth-page h1,.auth-page p,.auth-page a,.auth-page strong,.auth-page span,.membership-story>p,.auth-page .auth-security{color:var(--ink)!important}.auth-page .button.primary,.auth-page .button.primary span{color:#fff!important}.auth-page [class*=card]{border-width:2px!important;border-radius:28px!important}.plan-heading>span{border-radius:999px!important}
+.brand:before,.membership-brand:before,.legal-brand:before,.auth-brand:before,.login-brand:before{content:"";display:inline-block;width:1.45em;height:.9em;margin-right:.16em;vertical-align:-.1em;background:url(./guppy.svg) center/contain no-repeat}
+.brand:hover:before{animation:wiggle .5s ease-in-out 2}@keyframes wiggle{25%{transform:rotate(-9deg) translateX(3px)}75%{transform:rotate(8deg)}}
+.brand,.membership-brand,.legal-brand,.auth-brand,.login-brand{white-space:nowrap}@media(max-width:650px){.membership-brand,.legal-brand,.auth-brand,.login-brand{font-size:25px!important}}
