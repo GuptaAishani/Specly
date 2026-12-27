@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { DEAL_ON, DEAL, PLAN, usd } from "./pricing.js";
+import { compare } from "./compare.js";
 
 const SUPABASE_URL = "https://mpseexgimmtdfqtirohj.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_FrtttA6zw63UzoVoeqs8XQ_21Mkp4oS";
@@ -37,6 +38,7 @@ let code = DEAL_ON ? DEAL.code : '';
 const price = () => !DEAL_ON ? PLAN : code ? DEAL.now : DEAL.regular;
 
 function renderSignedOut() {
+  compare('visitor');
   card.innerHTML = `
     <img class="card-fish" src="./guppy.svg" alt="" width="150" height="92">
     <h2>Make a free account first.</h2>
@@ -59,6 +61,7 @@ function tag() {
 }
 
 function renderCheckout(user, returning=false) {
+  compare('free');
   const terms=`I authorize US${usd(price())}/month plus applicable tax starting today, automatically renewed until I cancel. I can cancel anytime.`;
   card.innerHTML = `
     <h2>${returning?'Come back to full access.':'Open everything.'}</h2>
@@ -78,6 +81,7 @@ function renderCheckout(user, returning=false) {
 }
 
 function renderMember(user, subscription){
+  compare('member');
   const trialing=subscription.status==='trialing';
   const end=trialing?subscription.trial_end:subscription.current_period_end;
   card.innerHTML=`
