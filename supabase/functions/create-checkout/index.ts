@@ -37,6 +37,16 @@ Deno.serve(async (req) => {
       return json({ error: "This account already has an active membership." }, 409);
     }
 
+    // A code from the Membership page. Refuse a dead code instead of quietly charging full price.
+    const body = await req.json().catch(() => ({}));
+    const code = typeof body?.code === "string" ? body.code.trim().toUpperCase().slice(0, 40) : "";
+    let promotion: string | undefined;
+    if (code) {
+      const found = await stripe.promotionCodes.list({ code, active: true, limit: 1 });
+      promotion = found.data[0]?.id;
+      if (!promotion) return json({ error: `The code ${code} is not active. Nothing was charged.` }, 400);
+    }
+
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
       line_items: [{ price: priceId, quantity: 1 }],
@@ -45,13 +55,12 @@ Deno.serve(async (req) => {
         ? { customer: existing.stripe_customer_id }
         : { customer_email: user.email || undefined }),
       subscription_data: {
-        ...(existing ? {} : { trial_period_days: 3 }),
         metadata: { supabase_user_id: user.id },
       },
       metadata: { supabase_user_id: user.id },
       success_url: `${siteUrl}/commerce.html?checkout=success`,
       cancel_url: `${siteUrl}/commerce.html?checkout=cancelled`,
-      allow_promotion_codes: false,
+      ...(promotion ? { discounts: [{ promotion_code: promotion }] } : { allow_promotion_codes: true }),
     });
 
     return json({ url: session.url });

@@ -27,7 +27,7 @@ function scene(el){
     const inn=ss(0,1.15,t),ready=ss(1.15,1.55,t),turn=ss(1.65,2.05,t),away=ss(2.25,2.8,t);let fx=mix(-hw-4,-4.7,inn)+ready*.75-away*1.5,fy=LY-.15+Math.sin(t*2.2)*.1,fz=.9,ry=-.1,rz=0,op=.22;const sc=tall?.62:.85;if(tall)fx=mix(-hw-3,-3.35,inn)+ready*.45-away*.6;
     let kx,ky,kz,kr=turn*PI/2,krz=0,kry=0,ks=sc*.95,held=true;
     const snap=back((t-1.98)/.2),face=ss(2.35,2.9,t);
-    if(!open){hook.position.y=mix(1.62,1,snap);hook.rotation.y=mix(.75,0,snap);lock.position.set(0,LY+(t>1.98?Math.sin((t-1.98)*34)*.12*Math.exp(-(t-1.98)*5):0),0);lock.rotation.set(0,mix(-.95,0,face),(t>1.98?Math.sin((t-1.98)*30)*.07*Math.exp(-(t-1.98)*4):Math.sin(t*1.7)*.03));
+    if(!open){hook.position.y=mix(1.62,1,snap);hook.rotation.y=mix(.75,0,snap);lock.position.set(0,LY+(t>1.98?Math.sin((t-1.98)*34)*.12*Math.exp(-(t-1.98)*5):0),0);lock.position.y+=9*(1-ss(.15,.9,t));lock.rotation.set(0,mix(-.95,0,face),(t>1.98?Math.sin((t-1.98)*30)*.07*Math.exp(-(t-1.98)*4):Math.sin(t*1.7)*.03));
       const wind=ss(2.8,3.15,t),thr=ss(3.15,3.3,t);ry=mix(ry,.55,wind)-thr*1.15;rz=wind*.35-thr*.55;fx-=wind*.5-thr*.7;if(t>3.22){held=false;const u=t-3.22;kx=fx+sc*2.2+u*4.6;ky=fy+5.2*u-3.9*u*u;kz=fz+u*11;krz=-u*13;kry=u*9;op=.8*(1-ss(3.5,3.8,t))}
       const rest=ss(3.9,4.7,t);if(rest>0){const bx=tall?-1.9:-3.1,by=LY+(tall?-1.2:-.4)+Math.sin(t*1.6)*.12;fx=mix(fx,bx+Math.sin(t*.7)*.35,rest);fy=mix(fy,by,rest);ry=mix(ry,-.55+Math.sin(t*.8)*.2,rest);rz=mix(rz,Math.sin(t*1.3)*.05,rest)}}
     else{hook.position.y=mix(1,1.75,snap);hook.rotation.y=snap*.9;const drop=Math.max(0,t-2.45);lock.position.set(drop*.8,LY-9*drop*drop,0);lock.rotation.set(0,mix(-.95,-.4,face),-drop*1.6+(t>1.98?Math.sin((t-1.98)*30)*.07*Math.exp(-(t-1.98)*4):0));const joy=ss(2.6,3.1,t);ry=mix(ry,-.6,joy);fy+=Math.sin(joy*PI)*1.1;rz=joy*Math.sin(t*9)*.12;fx+=ss(3.1,3.9,t)*(hw*2+4);op=.22+joy*.5;ry=mix(ry,0,ss(3,3.3,t))}
@@ -35,23 +35,27 @@ function scene(el){
     key.position.set(kx,ky,kz);key.rotation.set(held?kr:0,held?ry:kry,held?rz:krz);key.scale.setScalar(ks);key.visible=held||t<5;
     g.tick(t*1.1,1);g.open(op);g.g.position.set(fx,fy,fz);g.g.rotation.set(0,ry,rz);g.g.scale.setScalar(sc);
     nb-=dt;if(nb<0){nb=t>3.2&&t<3.7||open&&t>2.5&&t<3.2?.04:.35;bub.emit(fx+Math.cos(ry)*sc*2,fy+.1,fz-Math.sin(ry)*sc*2,sc*.3,Math.cos(ry),.2,-Math.sin(ry))}bub.tick(dt);
-    const tight=open?0:1;L.forEach((l,n)=>{const dx=l.c%2?1:-1,dy=l.c<2?1:-1,u=l.i/(N-1),ex=dx*(hw+1.5),ey=dy*((tall?17:13)/2+1),sag=Math.sin(u*PI)*(open?.6:mix(1.4,.35,snap));let x=mix(dx*1.2,ex,u),y=mix(LY+dy*.5,ey,u)-sag,rx=0;const a=Math.atan2(ey-LY,ex-dx*1.2);let rr=0;if(open&&t>2.05){const d=Math.max(0,t-2.05-l.r*.25);y-=8*d*d;x+=dx*d*1.5;rr=d*6*(l.r-.5)}else if(!open&&t>1.98)y+=Math.sin((t-1.98)*28+u*9)*.12*Math.exp(-(t-1.98)*4);E.set((l.i%2)*PI/2+rr,rr,a,'ZYX');M.compose(A.set(x,y,-.9),Q.setFromEuler(E),B);chain.setMatrixAt(n,M)});chain.instanceMatrix.needsUpdate=true;chain.frustumCulled=false;
+    const tight=open?0:1;L.forEach((l,n)=>{const dx=l.c%2?1:-1,dy=l.c<2?1:-1,u=l.i/(N-1),ex=dx*(hw+1.5),ey=dy*((tall?17:13)/2+1),sag=Math.sin(u*PI)*(open?.6:mix(1.4,.35,snap));let x=mix(dx*1.2,ex,u),y=mix(LY+dy*.5,ey,u)-sag,rx=0;const a=Math.atan2(ey-LY,ex-dx*1.2);let rr=0;if(open&&t>2.05){const d=Math.max(0,t-2.05-l.r*.25);y-=8*d*d;x+=dx*d*1.5;rr=d*6*(l.r-.5)}else if(!open&&t>1.98)y+=Math.sin((t-1.98)*28+u*9)*.12*Math.exp(-(t-1.98)*4);if(!open){const e=1-ss(0,.75,t-l.r*.1);x+=dx*e*(hw+3);y+=dy*e*9}E.set((l.i%2)*PI/2+rr,rr,a,'ZYX');M.compose(A.set(x,y,-.9),Q.setFromEuler(E),B);chain.setMatrixAt(n,M)});chain.instanceMatrix.needsUpdate=true;chain.frustumCulled=false;
     cam.lookAt(0,0,0);r.render(s,cam)}};
   return Object.assign(S,{stop(){removeEventListener('resize',size);r.dispose()}})}
 
 const date=d=>{const x=new Date(d);return Number.isNaN(+x)?'':x.toLocaleDateString('en-US',{month:'long',day:'numeric'})};
 function card(a){
-  const what='<ul><li>Hundreds of aerospace internships in one place</li><li>Projects that help you stand out for each role</li><li>A tracker for everywhere you applied</li></ul>';
-  if(a.status==='trialing')return`<h1>This opens with your paid plan</h1><p>${a.trialEnd?`Your free days end ${date(a.trialEnd)}. The internships unlock when your first payment goes through.`:'The internships unlock when your first payment goes through.'}</p>${what}<a class="button big" href="./commerce.html">See my plan</a><a class="alt" href="./projects.html">Back to my projects</a>`;
-  if(a.signedIn)return`<h1>Internships are for paid members</h1><p>Your free account covers five tours and the free projects. This part needs full access.</p>${what}<a class="button big" href="./commerce.html">Get full access</a><a class="alt" href="./tours.html">Keep touring for free</a>`;
-  return`<h1>Internships are for paid members</h1><p>Sign in if you already pay. If not, here is what you get.</p>${what}<a class="button big" href="./commerce.html">Get full access</a><a class="alt" href="./login.html?next=internships">I’m a member, sign in</a>`}
+  const what='<ul><li>Every open role, updated daily, with filters</li><li>Projects that help you stand out for each one</li><li>A tracker from saved to offer</li></ul>';
+  // Only people who joined back when there was a free trial can land here.
+  if(a.status==='trialing')return`<h2>This opens with your first payment</h2><p>${a.trialEnd?`Your first payment is on ${date(a.trialEnd)}.`:'It unlocks as soon as your first payment goes through.'}</p>${what}<a class="button big" href="./commerce.html">See my account</a>`;
+  return`<h2>Get full access to see every role</h2>${what}<a class="button big" href="./commerce.html">Get full access</a>${a.signedIn?'<a class="alt" href="./tours.html">Keep touring for free</a>':'<a class="alt" href="./login.html?next=internships">I’m a member, sign in</a>'}`}
 export async function gate(root){
   const a=await account(),ok=INTERNSHIP_STATUS.includes(a.status),still=matchMedia('(prefers-reduced-motion: reduce)').matches,box=root.querySelector('.gatecard');let seen=false;try{seen=sessionStorage.getItem('guppy-open')==='1'}catch{}
   if(ok&&(seen||still)){root.remove();return true}
-  if(!ok)box.innerHTML=card(a);
+  if(!ok){box.innerHTML=card(a);root.classList.add('inpage');const t=document.querySelector('#teaser');if(t){t.hidden=false;try{const {teaser}=await import('./internships-teaser.js');await teaser(t)}catch(e){console.warn('No preview roles',e);t.hidden=true}}}
   let v=null;try{v=scene(root)}catch(e){console.warn('No 3D here',e)}
   if(!v){if(ok){root.remove();return true}root.classList.add('shown','flat');return false}
   if(!ok&&still){v.draw(6,false);root.classList.add('shown');return false}
+  if(!ok){ // the scene waits until you scroll to it, then plays once
+    let t0=0,seenIt=false,near=false;v.draw(0,false);
+    new IntersectionObserver(e=>{for(const x of e){near=x.isIntersecting;if(x.intersectionRatio>=.45&&!t0)t0=performance.now()}},{threshold:[0,.45]}).observe(root);
+    (function f(now){requestAnimationFrame(f);if(!near||!t0)return;const t=Math.max(0,(now-t0)/1000);v.draw(t,false);globalThis.__gate=t;if(!seenIt&&t>3.35){seenIt=true;root.classList.add('shown')}})(0);return false}
   return new Promise(done=>{const t0=performance.now();let over=false;const finish=()=>{if(over)return;over=true;try{sessionStorage.setItem('guppy-open','1')}catch{}root.classList.add('leaving');done(true);setTimeout(()=>{v.stop();root.remove()},700)};
-    if(ok)root.addEventListener('click',finish);
-    (function f(now){const t=(now-t0)/1000;if(over&&!root.isConnected)return;v.draw(Math.max(0,t),ok);globalThis.__gate=t;if(!ok&&t>3.35&&!root.classList.contains('shown')){root.classList.add('shown');done(false)}if(ok&&t>3.6)finish();requestAnimationFrame(f)})(t0)})}
+    root.addEventListener('click',finish);
+    (function f(now){const t=Math.max(0,(now-t0)/1000);if(over&&!root.isConnected)return;v.draw(t,true);globalThis.__gate=t;if(t>3.6)finish();requestAnimationFrame(f)})(t0)})}

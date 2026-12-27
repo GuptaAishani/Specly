@@ -95,3 +95,4 @@ h1,.cohead h1,.workspacehead h1{font-stretch:108%;text-wrap:balance}
 @media(prefers-reduced-motion:reduce){.solgate img{animation:none}}
 .modes{justify-content:flex-start!important;flex-wrap:wrap}.ptabs{background:none;pointer-events:none}.ptabs button{pointer-events:auto;box-shadow:0 2px 10px #3a0a1722}[data-home],[data-tab=home],.backall{white-space:nowrap}
 .cadstill{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.sample-main>.solution,.sample-main>.solgate{margin:28px 0;scroll-margin-top:16px}.solfiles .actions{margin:14px 0}
+@media(max-width:650px){.topbar{position:relative}.topright .button.small.mem{display:block;background:none!important;border:0!important;color:var(--ink)!important;padding:7px 0;font:600 15px var(--font);min-height:0}.topright a[href*="login.html"]{position:absolute;right:18px;top:10px}}

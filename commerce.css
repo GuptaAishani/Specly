@@ -17,3 +17,14 @@
   background:#f6ecdd;
   color:#3a0a17;
 }
+
+.card-fish{display:block;margin:0 0 6px;animation:tagfish 3s ease-in-out infinite}@keyframes tagfish{50%{transform:translateY(-5px) rotate(-3deg)}}
+.pricetag{position:relative;background:#f1cfc4;border-radius:24px;padding:22px 24px 18px;margin:18px 0 4px}.account-card .pricetag p{margin:0;color:#3a0a17}
+.pricetag .regular{font-size:16px}.pricetag s{position:relative;display:inline-block;text-decoration:none;font:800 30px/1.1 var(--caps);padding:4px 8px;margin-left:6px}.cross{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.cross path{fill:none;stroke:#c8102e;stroke-width:5;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;animation:strike .32s .55s ease-out both}.cross path+path{animation-delay:.85s}@keyframes strike{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.pricetag .nowprice{font-size:19px;font-weight:600;margin:6px 0 10px!important}.nowprice strong{font:900 clamp(46px,6vw,66px)/1 var(--caps);letter-spacing:-.04em;color:#7a1a31;margin-right:4px}.on .nowprice{transform-origin:0 60%;animation:pop .45s 1.15s cubic-bezier(.2,.9,.25,1.5) both}@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.pricetag .offtag{position:absolute;right:16px;top:-14px;background:#7a1a31;color:#fff;font:800 18px/1 var(--caps);padding:11px 15px;border-radius:999px;transform:rotate(5deg)}
+.codeline b{border:2px dashed #7a1a31;border-radius:10px;padding:3px 9px;background:#fffdf8}.account-card .codeline button{border:0;background:none;text-decoration:underline;color:#3a0a17;padding:6px;font:inherit;cursor:pointer;min-height:40px}.account-card .pricetag .pricenote{font-size:14px;margin-top:8px}
+.account-card #code-form label{margin:4px 0 8px}#code-form div{display:flex;gap:8px}.account-card #code-form input{text-transform:uppercase;min-width:0}.signedas{margin:18px 0 0}
+@media(max-width:800px){.membership-layout{display:flex;flex-direction:column}.membership-work{display:contents}.membership-story{display:contents}.membership-story>*{order:3}.membership-story h1{order:0;margin-bottom:0}.membership-story .eyebrow{display:none}.membership-lead{order:0}.account-card{order:1}#account-message{order:2}.membership-help{order:4}#membership-footer{order:5}}
+@media(prefers-reduced-motion:reduce){.card-fish,.cross path,.on .nowprice{animation:none}}
+.account-card .pricetag p.offtag{color:#fff}.plan-features li{padding-left:28px!important;text-indent:-28px}#membership-footer{flex-direction:row!important}.account-card .actions .textbutton{font-size:15px;margin:0}

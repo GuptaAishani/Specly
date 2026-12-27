@@ -3,10 +3,10 @@ import { families, materials, evaluateMission, missionDiagram, missionChart, fmt
 
 import {paint,thumb,solutionHTML,openStep,saveFile,modes,solve} from './solution-view.js';
 import {guides,method} from './guides-data.js';
-import {TRIAL_SOLUTIONS} from './access.js';
+import './access.js';
 const app=document.querySelector('#app');
 let tab='brief',mode='part',selectedType='all';
-const paid=()=>globalThis.SPECLY_STATUS==='active',opened=new Set(globalThis.SPECLY_OPENED||[]);
+
 const supabase=globalThis.SPECLY_SUPABASE;
 const userId=globalThis.SPECLY_USER_ID;
 const STORAGE_KEY=`specly-member-work-v1:${userId}`;
@@ -175,7 +175,7 @@ async function fetchProjects(){
 
 function header(){
   const email=globalThis.SPECLY_USER_EMAIL||'';
-  return `<header class="topbar"><button class="brand" data-home>guppyfish<small>Engineering for your portfolio</small></button><div class="topright"><span class="storage">${email?`Signed in · ${esc(email)}`:'Local saves'}</span><a class="navlink" href="./tours.html">Tours</a><a class="navlink here" href="./projects.html" aria-current="page">Projects</a><a class="navlink" href="./internships.html">Internships</a><a class="button small" href="./commerce.html">Account & billing</a></div></header>`
+  return `<header class="topbar"><button class="brand" data-home>guppyfish<small>Engineering for your portfolio</small></button><div class="topright"><span class="storage">${email?`Signed in · ${esc(email)}`:'Local saves'}</span><a class="navlink" href="./tours.html">Tours</a><a class="navlink here" href="./projects.html" aria-current="page">Projects</a><a class="navlink" href="./internships.html">Internships</a><a class="button small rbf mem" href="./commerce.html">My account</a></div></header>`
 }
 
 
@@ -311,14 +311,11 @@ function portfolioPanel(){
 const tabs=[['brief','Brief'],['design','Design and test'],['guide','Guide'],['solution','Solution'],['report','Report']];
 function designTab(){return `<section class="design-stage"><div class="workgrid"><section class="panel controls"><h3>Your design</h3>${controls()}<div class="field"><label for="project-notes">Engineering notes</label><textarea id="project-notes" rows="5" placeholder="What did you change, and why?">${esc(notes)}</textarea></div><div class="actions"><button class="button primary" data-test>Test my design</button><button class="button ghost" data-save>Save</button></div><p class="note">Saved to your account as you go. Stuck? Open the Guide tab.</p></section><div id="member-visual">${visual()}</div></div></section><section class="panel" id="member-results" aria-live="polite">${results()}</section><details class="panel"><summary>What this model leaves out</summary><p>${esc(active.assumptions)}</p></details>`}
 function guideTab(){const g=guides[active.id]||{};return `<section class="guide"><h2>Work it out yourself</h2><p>Five questions, in the order an engineer would ask them. Try each one in the design tab before you move on.</p><ol class="hints">${method[active.type].map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${g.w?`<div class="watch"><h3>Watch out on this one</h3><p>${esc(g.w)}</p></div>`:''}${g.q?`<details class="panel interview"><summary>They might ask you: “${esc(g.q)}”</summary><p>${esc(g.a)}</p></details>`:''}<div class="actions"><button class="button primary" type="button" data-tab="design">Go to my design</button><button class="button ghost" type="button" data-tab="solution">Check the solution</button></div></section>`}
-function solutionTab(){if(paid()||opened.has(active.id))return solutionHTML(active);const left=Math.max(0,TRIAL_SOLUTIONS-opened.size);
-  return left?`<section class="solgate"><img src="./guppy.svg" alt="" width="180" height="110"><h2>Open this solution?</h2><p>You get the full steps, FEA or simulation results, a CAD model and a drawing. Your 3 free days include ${TRIAL_SOLUTIONS} solutions, and you have <strong>${left} left</strong>.</p><p>Tip: test your own design first, so you have something to compare.</p><button class="button primary" type="button" data-unlock>Open it</button></section>`
-   :`<section class="solgate"><img src="./guppy.svg" alt="" width="180" height="110"><h2>You have used your ${TRIAL_SOLUTIONS} trial solutions</h2><p>All 45 open when your paid plan starts, right after your free days. You can still design and test every project now.</p><a class="button primary" href="./commerce.html">See my plan</a></section>`}
+function solutionTab(){return solutionHTML(active)}
 function reportTab(){return `${portfolioPanel()}<section class="panel"><h2>Export your report</h2><p>One file with the brief, your numbers, your notes and your test plan.</p><button class="button" data-export>Download report</button></section>`}
 function workspace(){const body={brief:rfpSection,design:designTab,guide:guideTab,solution:solutionTab,report:reportTab}[tab]();
   return `<main id="main" class="sample-main"><div class="workspacehead"><div><h1>${esc(active.title)}</h1><p>${difficultyLabels[active.level]}. ${esc(active.description)}</p></div><button class="button ghost" data-home>All projects</button></div><nav class="ptabs" aria-label="Project">${tabs.map(([k,l])=>`<button type="button" data-tab="${k}"${tab===k?' aria-current="page"':''}>${l}</button>`).join('')}</nav>${body}${tab==='brief'?'<div class="actions next"><button class="button primary" type="button" data-tab="design">Start designing</button></div>':''}<footer><span>guppyfish · ${esc(active.id)}</span><span><a href="./terms.html">Terms</a> · <a href="./privacy.html">Privacy</a> · <a href="./refund.html">Refunds</a> · <a href="./faq.html">FAQ</a> · <a href="./contact.html">Contact</a></span></footer></main>`;
 }
-async function unlock(){opened.add(active.id);globalThis.SPECLY_OPENED=[...opened];render();try{const {error}=await supabase.auth.updateUser({data:{solutions_opened:[...opened]}});if(error)throw error}catch(e){console.warn('Could not save which solutions are open',e)}}
 
 function render(){app.innerHTML=header()+(active?workspace():catalog());
   if(active&&tab==='design')paint(document.querySelector('#designbox'),active,design,mode);
@@ -389,7 +386,6 @@ document.addEventListener('click',e=>{
   const md=e.target.closest('[data-mode]');if(md&&active){mode=md.dataset.mode;document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b===md));paint(document.querySelector('#designbox'),active,design,mode)}
   const st=e.target.closest('[data-step]');if(st&&active)openStep(active,+st.dataset.step);
   const fl=e.target.closest('[data-file]');if(fl&&active)saveFile(active,fl.dataset.file);
-  if(e.target.closest('[data-unlock]'))unlock();
   if(e.target.closest('[data-home]')){active=null;render();window.scrollTo(0,0)}
   if(e.target.closest('[data-test]')){const r=evaluateMission(active.mission,design);tested=true;saveCurrent({notify:false});render();showTestPopup(r);document.querySelector('#member-results')?.scrollIntoView({behavior:'smooth',block:'center'})}
   if(e.target.closest('[data-save]'))saveCurrent();

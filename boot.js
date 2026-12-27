@@ -32,7 +32,6 @@ try {
     globalThis.SPECLY_USER_ID = session.user.id;
     globalThis.SPECLY_USER_EMAIL = session.user.email || "";
     globalThis.SPECLY_SUPABASE = supabase;
-    globalThis.SPECLY_OPENED = session.user.user_metadata?.solutions_opened || [];
     await import('./app.js');
   } else {
     globalThis.SPECLY_USER_ID = session.user.id;
