@@ -111,8 +111,10 @@ async function handleCheckout(event){
     if(error)throw error;if(!session)throw Error('Your sign-in expired. Please sign in again.');
     const {data,error:fnError}=await supabase.functions.invoke('create-checkout',{body:{accepted:true,...(code?{code}:{})}});
     if(fnError)throw Error((await fnError.context?.json?.().catch(()=>null))?.error||fnError.message);if(!data?.url)throw Error(data?.error||'Stripe did not return a checkout URL.');
+    const due=Math.round(price()*100);
+    if(data.amount!==due){console.error('Price mismatch. Page:',due,'Stripe:',data.amount,'See PRICING.md');throw Error('Checkout is being updated, so we stopped before payment. Nothing was charged. Please try again later.')}
     location.assign(data.url);
-  }catch(error){console.error(error);message(error.message||'Could not open Stripe Checkout.',true);button.disabled=false}
+  }catch(error){console.error(error);message(/price specified is inactive|No such price/i.test(error.message)?'Checkout is being updated. Nothing was charged. Please try again later.':error.message||'Could not open Stripe Checkout.',true);button.disabled=false}
 }
 
 async function handlePortal(){

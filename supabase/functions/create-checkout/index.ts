@@ -63,7 +63,8 @@ Deno.serve(async (req) => {
       ...(promotion ? { discounts: [{ promotion_code: promotion }] } : { allow_promotion_codes: true }),
     });
 
-    return json({ url: session.url });
+    // The page compares this with the price it shows, and stops if they differ.
+    return json({ url: session.url, amount: session.amount_total });
   } catch (error) {
     console.error(error);
     return json({ error: error instanceof Error ? error.message : "Checkout failed." }, 500);
