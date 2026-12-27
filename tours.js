@@ -171,13 +171,15 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;if(b=
 /* ---------- your guide: the guppy swims ahead of you ---------- */
 const gup=makeGuppy(new T.MeshPhysicalMaterial({vertexColors:true,roughness:.36,metalness:.05,clearcoat:.8,clearcoatRoughness:.2,side:T.DoubleSide})),bub=makeBubbles(64),shade=new T.Mesh(new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:0x1a0408,transparent:true,opacity:.34,depthWrite:false}));shade.rotation.x=-Math.PI/2;
 const fish={p:new T.Vector3(0,1.6,2),v:0,h:Math.PI/2,rest:0,ph:0,b:0,poke:-1e9,roll:0},FT=new T.Vector3(),FO=new T.Vector3();
-const near2=(a,b)=>b+Math.round((a-b)/(Math.PI*2))*Math.PI*2;
+const near2=(a,b)=>a-Math.round((a-b)/(Math.PI*2))*Math.PI*2; // the angle a, written so it is the short way round from b
 function guide(dt,now){const inside=mode==='hall';if(gup.g.parent!==scene){scene.add(gup.g,bub.mesh,shade);bub.clear();fish.rest=0;fish.snap=1}
   const a=yaw+lookX*.65,wait=!started&&!inside,D=inside?4.7:wait?(small?13:10):small?6.8:5.8,side=inside?-1.5:wait?(small?-2.6:3.6):0,E=wait?cam.position:pos;FT.set(E.x-Math.sin(a)*D+Math.cos(a)*side,Math.max(1.25,E.y-.95),E.z-Math.cos(a)*D-Math.sin(a)*side);FT.x+=Math.sin(now/900)*.32*Math.cos(a);FT.z-=Math.sin(now/900)*.32*Math.sin(a);
   FO.copy(fish.p);if(fish.snap||fish.p.distanceTo(FT)>16){fish.p.copy(FT);FO.copy(FT);fish.snap=0}else{fish.p.lerp(FT,1-Math.exp(-dt*5));const g=fish.p.distanceTo(FT);if(g>2.4)fish.p.lerp(FT,1-2.4/g)}const dx=fish.p.x-FO.x,dz=fish.p.z-FO.z,sp=dt>0?Math.hypot(dx,dz)/dt:0;fish.v+=(sp-fish.v)*Math.min(1,dt*6);
-  // moving: point where it is going. waiting: turn round and look at you
-  if(fish.v>1.1)fish.rest=0;else fish.rest+=dt;let h=a+Math.PI/2;if(fish.v>1.1&&sp>.4)h=Math.atan2(-dz,dx);else if(fish.rest>1.1)h=a-Math.PI/2+.62+Math.sin(now/1700)*.35;
-  const spin=Math.max(0,1-(now-fish.poke)/900);h=near2(h,fish.h);const turn=(h-fish.h)*Math.min(1,dt*3.4);fish.h+=turn;fish.roll+=(Math.max(-.5,Math.min(.5,turn/Math.max(dt,.004)*.16))-fish.roll)*Math.min(1,dt*5);
+  // It always points the way you are going: into the screen for forward, round to face you for back. It keeps that direction when you stop.
+  const ahead=dt>0?(-dx*Math.sin(a)-dz*Math.cos(a))/dt:0;fish.go=(fish.go||0)+(ahead-(fish.go||0))*Math.min(1,dt*10);if(fish.v>1.1)fish.rest=0;else fish.rest+=dt;
+  const drive=flying?-(flying.b.p.x-flying.a.p.x)*Math.sin(a)-(flying.b.p.z-flying.a.p.z)*Math.cos(a):mode==='street'?vel*40:fish.go;if(wait||drive>.4)fish.dir=1;else if(drive<-.4)fish.dir=-1;const sway=sp>.4?Math.max(-.3,Math.min(.3,((dx*Math.cos(a)-dz*Math.sin(a))/dt)*.06)):0;
+  let h=a+(fish.dir<0?-1:1)*Math.PI/2-sway*(fish.dir<0?-1:1);if(wait)h-=.45;else if(inside&&fish.v>1.6&&Math.abs(fish.go)<fish.v*.45)h=Math.atan2(-dz,dx);
+  const spin=Math.max(0,1-(now-fish.poke)/900);h=near2(h,fish.h);const turn=(h-fish.h)*Math.min(1,dt*7.5);fish.h+=turn;fish.roll+=(Math.max(-.5,Math.min(.5,turn/Math.max(dt,.004)*.16))-fish.roll)*Math.min(1,dt*5);
   fish.ph+=dt*(.75+Math.min(1.5,fish.v*.11)+spin*2);const k=inside?.30:.40,g=gup.g;g.position.copy(fish.p);g.position.y+=calm?0:Math.sin(now/620)*.11+Math.sin(spin*Math.PI)*.7;g.scale.setScalar(k);g.rotation.order='YXZ';g.rotation.set(fish.roll,fish.h+spin*spin*Math.PI*4,Math.sin(now/800)*.06);gup.tick(calm?.3:fish.ph,Math.min(1.35,.8+fish.v*.05));
   shade.position.set(fish.p.x,inside?.03:.14,fish.p.z);shade.scale.set(k*1.5,k*1.5,1);
   fish.b-=dt;gup.open(Math.max(0,.34-Math.abs(fish.b-.02)*3.2)+spin*.6);if(!calm&&fish.b<0){fish.b=spin>0?.03:fish.v>1.1?.13+Math.random()*.1:.34+Math.random()*.35;const c=Math.cos(g.rotation.y),n=-Math.sin(g.rotation.y);for(let i=0;i<(fish.rest>1?2:1);i++)bub.emit(g.position.x+c*k*2,g.position.y+k*.1,g.position.z+n*k*2,k*.42,c*1.3,.1,n*1.3,2.4)}bub.tick(dt)}
