@@ -13,3 +13,5 @@ The site already shows the deal. Checkout stays closed, with nothing charged, un
 People already paying $15 stay on $15.
 
 The crossed-out price has to be a real one: checkout must really charge 49.99 without the code. Do not call it a "was" price, because the plan used to be $15.
+
+The page promises "60% off FOREVER". That is only true if the Stripe coupon duration is **Forever**, and if members who joined with the code keep 19.99 even when you raise prices later.

@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { DEAL_ON, DEAL, PLAN, usd } from "./pricing.js?v=1227b";
-import { compare } from "./compare.js?v=1227b";
+import { DEAL_ON, DEAL, PLAN, usd } from "./pricing.js?v=1227c";
+import { compare } from "./compare.js?v=1227c";
 
 const SUPABASE_URL = "https://mpseexgimmtdfqtirohj.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_FrtttA6zw63UzoVoeqs8XQ_21Mkp4oS";
@@ -56,7 +56,7 @@ const cross = `<svg class="cross" viewBox="0 0 200 70" preserveAspectRatio="none
 function tag() {
   if (!DEAL_ON) return `<div class="pricetag"><p class="nowprice"><strong>${usd(PLAN)}</strong> a month</p><p class="pricenote">US dollars, plus tax.</p></div>`;
   return code
-    ? `<div class="pricetag on"><p class="offtag">${DEAL.off}% off</p><p class="regular"><span>Regular price</span> <s>${usd(DEAL.regular)}${cross}</s></p><p class="nowprice"><strong>${usd(DEAL.now)}</strong> a month</p><p class="codeline"><b>${DEAL.code}</b> is applied <button type="button" id="drop-code">Remove</button></p><p class="pricenote">You keep this price every month while you stay a member. US dollars, plus tax.</p></div>`
+    ? `<div class="pricetag on"><p class="offtag">${DEAL.off}% off FOREVER</p><p class="regular"><span>Regular price</span> <s>${usd(DEAL.regular)}${cross}</s></p><p class="nowprice"><strong>${usd(DEAL.now)}</strong> a month</p><p class="codeline"><b>${DEAL.code}</b> is applied <button type="button" id="drop-code">Remove</button></p><p class="pricenote">You keep this price every month while you stay a member. US dollars, plus tax.</p></div>`
     : `<div class="pricetag"><p class="nowprice"><strong>${usd(DEAL.regular)}</strong> a month</p><form id="code-form"><label for="code">Use code ${DEAL.code} for ${DEAL.off}% off</label><div><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${DEAL.code}"><button class="button" type="submit">Apply</button></div></form><p class="pricenote">US dollars, plus tax.</p></div>`;
 }
 

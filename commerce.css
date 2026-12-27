@@ -45,3 +45,5 @@
 @media(max-width:800px){.pricepair{gap:12px}.was{padding:14px 12px}.was s{font-size:28px}.was span,.glow span{font-size:13px}.glow{padding:18px 16px 16px}.glow strong{font-size:58px}.glow em{font-size:14px;right:-8px;top:-16px;padding:9px 11px}}
 @media(prefers-reduced-motion:reduce){.glow{animation:none;box-shadow:0 0 36px 10px #f3c55fb0}.compare .glow{transform:none!important}.was path{stroke-dashoffset:0!important;transition:none!important}}
 @media(max-width:800px){.pricepair{gap:9px}.was{padding:13px 9px}.was s{font-size:23px;padding:0 3px}.glow{padding:18px 12px 15px}.glow strong{font-size:clamp(36px,11vw,46px)}.glow span{font-size:12.5px}.glow em{right:-2px}}
+.glow{padding-top:30px}.glow em{white-space:nowrap}@media(max-width:800px){.glow{padding-top:26px}.glow em{font-size:13px}.pricetag .offtag{font-size:15px;right:10px;top:-18px}.pricetag{padding-top:28px}}
+@media(max-width:800px){.account-card .pricetag{margin-top:30px}.pricetag .offtag{top:-15px;transform:rotate(3deg)}}

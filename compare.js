@@ -1,6 +1,6 @@
 // Membership page: guppyfish on the throne, next to three popular job apps.
 // Prices and features come from each company's own site. Re-check them now and then, and update CHECKED.
-import {DEAL_ON,DEAL,PLAN,usd} from './pricing.js?v=1227b';
+import {DEAL_ON,DEAL,PLAN,usd} from './pricing.js?v=1227c';
 const CHECKED='December 27, 2026';
 const RIVALS=[
   {name:'LinkedIn Premium Career',price:39.99,gives:'Recruiter messages, job insights, courses',src:'https://premium.linkedin.com/careers/career'},
@@ -21,9 +21,9 @@ const obs=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){el.clas
 // who: 'visitor' is sent to sign up, 'free' to the checkout card above, 'member' does not see this section.
 export function compare(who){if(!el)return;el.hidden=who==='member';if(el.hidden)return;
   const now=DEAL_ON?DEAL.now:PLAN,low=Math.min(...RIVALS.map(r=>r.price)),less=usd(+(low-now).toFixed(2));
-  const ours=DEAL_ON?`<div class="was"><span>Regular price</span><s>${usd(DEAL.regular)}<svg viewBox="0 0 200 70" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M6 56C60 46 130 24 194 12"/></svg></s><span>a month</span></div><div class="glow"><em>${DEAL.off}% off</em><span>Your price</span><strong>${usd(now)}</strong><span>a month with code ${DEAL.code}</span></div>`:`<div class="glow"><span>guppyfish</span><strong>${usd(now)}</strong><span>a month</span></div>`;
-  const go=who==='free'?'<a class="button big" href="#account-card">Get full access</a>':`<a class="button big" href="./login.html?mode=signup&next=checkout">${DEAL_ON?`Get ${DEAL.off}% off`:'Get full access'}</a>`;
-  el.innerHTML=`<div class="court"><div class="rays" aria-hidden="true"></div><h2>${DEAL_ON?`<span>Get ${DEAL.off}% off.</span> `:''}Pay less. Build more.</h2><p class="courtlead">${less} less a month than the cheapest of these three${DEAL_ON?' with your code':''}, and you leave with projects to show.</p>
+  const ours=DEAL_ON?`<div class="was"><span>Regular price</span><s>${usd(DEAL.regular)}<svg viewBox="0 0 200 70" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M6 56C60 46 130 24 194 12"/></svg></s><span>a month</span></div><div class="glow"><em>${DEAL.off}% off FOREVER</em><span>Your price</span><strong>${usd(now)}</strong><span>a month with code ${DEAL.code}</span></div>`:`<div class="glow"><span>guppyfish</span><strong>${usd(now)}</strong><span>a month</span></div>`;
+  const go=who==='free'?'<a class="button big" href="#account-card">Get full access</a>':`<a class="button big" href="./login.html?mode=signup&next=checkout">${DEAL_ON?`Get ${DEAL.off}% off FOREVER`:'Get full access'}</a>`;
+  el.innerHTML=`<div class="court"><div class="rays" aria-hidden="true"></div><h2>${DEAL_ON?`<span>Get ${DEAL.off}% off FOREVER.</span> `:''}Pay less. Build more.</h2><p class="courtlead">${less} less a month than the cheapest of these three${DEAL_ON?' with your code':''}, and you leave with projects to show.</p>
   <div class="ruler">${throne}</div><div class="pricepair">${ours}</div><div class="courtgo">${go}</div>
   <ul class="subjects">${RIVALS.map(r=>`<li><b>${r.name}</b><strong>${usd(r.price)}</strong><span>a month</span><small>${r.gives}</small></li>`).join('')}</ul></div>
   <div class="vswrap" tabindex="0" role="region" aria-label="What each one gives you"><table class="vs"><thead><tr><th scope="col">What you get</th><th scope="col" class="us">guppyfish</th>${RIVALS.map(r=>`<th scope="col">${r.name.replace(' Premium Career','<i> Premium</i>').replace(' Pro','<i> Pro</i>')}</th>`).join('')}</tr></thead><tbody>${ROWS.map(([t,...v])=>`<tr><th scope="row">${t}</th>${v.map((x,i)=>`<td${i?'':' class="us"'}>${x?yes:no}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
