@@ -2,7 +2,7 @@
 import * as T from './vendor/three.module.min.js';
 import {buildRockets} from './rockets.js';
 import {makeSky} from './sky.js';
-import {makeGuppy} from './guppy.js';
+import {makeGuppy,makeBubbles} from './guppy.js';
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t;
 
 export function flight(root){
@@ -28,7 +28,7 @@ export function flight(root){
     r.fire=g.map(q=>{const m=new T.Mesh(q,flame);scene.add(m);return m})}
 
 
-  const gup=makeGuppy(paint);scene.add(gup.g);
+  const gup=makeGuppy(paint),bub=makeBubbles(innerWidth<700?44:80);scene.add(gup.g,bub.mesh);
 
   // ground
   const ground=new T.Mesh(new T.BoxGeometry(400,40,60),new T.MeshBasicMaterial({color:'#4a0d1b'}));ground.position.set(0,-20,-20);scene.add(ground);
@@ -78,6 +78,7 @@ export function flight(root){
   // words that follow things in the scene
   let order=0;const names=$$('[data-rocket]').map(e=>({e,r:rockets.find(r=>r.key===e.dataset.rocket),i:order++})),tags=$$('[data-part]').map(e=>({e,p:all.find(p=>p.tag===e.dataset.part)})),worlds=$$('[data-world]').map(e=>({e,b:bodies[e.dataset.world]}));
   const caps=$$('[data-in]').map(e=>({e,a:+e.dataset.in,b:+e.dataset.out}));
+  const IN=4.4,titleEl=$('.title'),letters=[];let it=0,lastSec=0,swim=0,nextB=1,settled=false;
   let q=0,W=1,H=1,tall=false,p=0,to=0,dirty=true,seen=true,mx=0,my=0,sx=0,sy=0,pick=-1,pk=0;
   const hand=$('.fleet');hand?.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,off=pick===i;pick=off?-1:i;if(!off)sats.material.uniforms.pick.value=i;hand.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b&&!off))});
   const size=()=>{W=stage.clientWidth;H=stage.clientHeight;tall=W/H<.95;ren.setPixelRatio(q?(q===1?1.1:.8):Math.min(devicePixelRatio||1,tall?1.75:1.6));ren.setSize(W,H,false);cam.aspect=W/H;sky.size();dirty=true;read()};
@@ -92,25 +93,40 @@ export function flight(root){
     const sec=now/1000;time.value=sec%4000;
     const L=ss(.075,.27,p),lift=L*L,ex=ss(.25,.34,p),mg=ss(.605,.70,p),er=ss(.70,.76,p),so=ss(.86,.96,p),igni=ss(.045,.10,p);
     // the guppy: swims past the line-up, swallows the parts, blows Earth like a bubble, orbits it, then leads the way out
-    {const g=gup.g,big=tall?1.15:1.75,gu=ss(.585,.645,p),full=ss(.665,.70,p),go=ss(.755,.80,p);gup.tick(sec);let gx,gy,gz=0,sc,rz=Math.sin(sec*1.7)*.05,ryy=0,op=0;
-      if(p<.3){const w=tall?22:44;gx=(sec*1.5+(tall?5:13))%w-w/2;gy=(tall?13.4:6.9)+Math.sin(sec*1.3)*.25;gz=-1.6;sc=tall?.36:.46}
+    // opening: it swims in with a full belly and throws up thirteen rockets and the title
+    const dt=Math.min(.05,Math.max(0,sec-lastSec));lastSec=sec;if(it<IN)it+=dt*(p>.015?7:1);const intro=it<IN;
+    {const g=gup.g,big=tall?1.15:1.75,gu=ss(.585,.645,p),full=ss(.665,.70,p),go=ss(.755,.80,p);let gx,gy,gz=0,sc,rz=Math.sin(sec*1.7)*.05,ryy=0,op=0,sq=1;
+      const w=tall?22:44,hx=(sec*1.5+(tall?5:13))%w-w/2;
+      if(p<.58){gx=hx;gy=(tall?13.4:6.9)+Math.sin(sec*1.3)*.25;gz=-1.6;sc=tall?.36:.46;
+        // chases the launch, then circles the rocket while it comes apart
+        const ch=ss(.06,.15,p),ci=ss(.265,.34,p),bye=ss(.55,.58,p);gx=mix(gx,tall?-3.1:-8.6,ch);gy=mix(gy,lift*TOP+(tall?9:6.2)+Math.sin(sec*2.1)*.35,ch);gz=mix(gz,1.5,ch);sc=mix(sc,tall?.55:.8,ch);rz=mix(rz,.95+Math.sin(sec*2.3)*.12,ch);
+        if(ci>0){const A0=sec*.55,R0=tall?1.75:3.1,ts=rockets[6].tall/2,wk=ss(.325,.585,p);gx=mix(gx,Math.cos(A0)*R0,ci);gz=mix(gz,Math.sin(A0)*R0,ci);gy=mix(gy,TOP+4+mix(ts-2.2,-ts+2.4,wk)+Math.sin(sec*.9)*1.3,ci);sc=mix(sc,tall?.26:.42,ci);rz=mix(rz,Math.cos(sec*.9)*.22,ci);let h=-A0-Math.PI/2;h=((h%6.2832)+9.4248)%6.2832-3.1416;ryy=h*ci}
+        if(bye>0){gx=mix(gx,tall?-14:-24,bye);gy=mix(gy,TOP+4,bye);sc=mix(sc,big,bye);ryy*=1-bye;gz*=1-bye}
+        if(intro){const back=ss(IN-1.5,IN,it),inn=ss(0,1.15,it),gag=ss(1.1,1.5,it)*(1-ss(1.55,1.7,it)),blow=ss(1.5,1.62,it)*(1-ss(2.75,3.0,it)),B=tall?1.55:2.25;
+          const ix=mix(tall?-13:-27,0,inn)-blow*.5,iy=(tall?8.2:6.2)+Math.sin(it*5)*.35*(1-blow),iz=5,is=B*(1+.16*gag);gx=mix(ix,gx,back);gy=mix(iy,gy,back);gz=mix(iz,gz,back);sc=mix(is,sc,back);ryy=mix(-.95*ss(.5,1.2,it),0,back);rz=(gag*Math.sin(it*46)*.09+blow*(.10+Math.sin(it*38)*.05))*(1-back);op=blow*.95+.10*gag;sq=1+gag*.2-blow*.06}}
       else{gx=mix(tall?-14:-24,tall?-2.3:-5.4,gu);gy=TOP+4+Math.sin(sec*1.4)*.18;sc=big*(1+.22*full+.05*Math.sin(p*900)*(mg>0&&mg<1?1:0));op=ss(.60,.63,p)*(1-ss(.688,.70,p))+.5*ss(.70,.712,p)*(1-ss(.745,.76,p));
-        if(go>0){const a=sec*.4,ox=C.x+Math.cos(a)*4.5,oy=C.y+Math.cos(a)*1.1,oz=Math.sin(a)*4.5;gx=mix(gx,ox,go);gy=mix(gy,oy,go);gz=mix(0,oz,go);sc=mix(sc,.3,go);ryy=go*(-a-Math.PI/2+(Math.cos(a)<2?0:0));
-          if(so>0){const F0=5.45;gx=mix(gx,tall?-19:C.x+5.2*F0,so);gy=mix(gy,C.y+(tall?-3.4*F0:3.6*F0),so);gz=mix(gz,tall?6:0,so);sc=mix(sc,tall?4.6:5.6,so);ryy=mix(((ryy%6.2832)+9.4248)%6.2832-3.1416,-.25,so)}}}
-      g.visible=p<.2||p>.58;g.position.set(gx,gy,gz);g.scale.setScalar(sc);g.rotation.set(0,ryy+(p>.58&&go<=0?-.28*gu:0),rz);gup.open(op);MO.set(gx+sc*1.35,gy,0);}
+        if(go>0){const a=sec*.4,ox=C.x+Math.cos(a)*4.5,oy=C.y+Math.cos(a)*1.1,oz=Math.sin(a)*4.5;gx=mix(gx,ox,go);gy=mix(gy,oy,go);gz=mix(0,oz,go);sc=mix(sc,.3,go);ryy=go*(-a-Math.PI/2);
+          if(so>0){const F0=5.45;gx=mix(gx,tall?-19:C.x+5.2*F0,so);gy=mix(gy,C.y+(tall?-3.4*F0:3.6*F0),so);gz=mix(gz,tall?6:0,so);sc=mix(sc,tall?4.6:5.6,so);ryy=mix(((ryy%6.2832)+9.4248)%6.2832-3.1416,-.25,so)}}
+        if(go<=0)ryy=-.28*gu}
+      swim+=dt*(intro&&it<1.2||p>.06&&p<.3?1.5:.85);gup.tick(swim,intro&&it>1.1&&it<2.9?.35:1);
+      g.position.set(gx,gy,gz);g.scale.set(sc,sc*sq,sc*sq);g.rotation.set(0,ryy,rz);gup.open(op);MO.set(gx+Math.cos(ryy)*sc*1.35,gy+Math.sin(rz)*sc*1.2,gz-Math.sin(ryy)*sc*1.35);
+      if(p>.58&&go<=0)MO.set(gx+sc*1.35,gy,0);
+      nextB-=dt;if(nextB<0&&!(mg>0&&mg<1)){const burst=intro&&it>1.5&&it<2.9;nextB=burst?.03:.16+Math.random()*.22;const f=burst?7:1.4,dx=Math.cos(ryy),dz=-Math.sin(ryy);bub.emit(MO.x+dx*sc*.4,MO.y,MO.z+dz*sc*.4,sc*(burst?.30:.26),dx*sc*f+(burst?(Math.random()-.5)*14:0),burst?(Math.random()-.3)*9:0,dz*sc*f)}
+      bub.tick(dt)}
     // rockets
-    const mid=TOP+4,push=ss(.325,.365,p)*(1-ss(.585,.62,p));let show=mg<1;
-    for(const r of rockets){const lag=(Math.abs(r.x)+(r.key==='starship'?.8:0))*.38*(1-ex)*ss(.08,.15,p),y0=lift*TOP-lag*Math.min(1,lift*7),spread=(tall?.66:1)+ex*(tall?1.84:.75),X=r.x*spread+Math.sign(r.x)*push*(r.x<0?6:3.4),ry=ex*sec*.12+ex*r.x+(p>.2?0:0);const co=Math.cos(ry),si=Math.sin(ry);
+    const mid=TOP+4,push=ss(.30,.35,p)*(1-ss(.585,.62,p)),half=tan*fit(10.5,9)*cam.aspect;let show=mg<1;
+    for(const r of rockets){const lag=(Math.abs(r.x)+(r.key==='starship'?.8:0))*.38*(1-ex)*ss(.08,.15,p),y0=lift*TOP-lag*Math.min(1,lift*7),spread=(tall?.66:cl(cam.aspect/1.62,1,1.42))+ex*(tall?1.84:.75),X=r.x*spread+Math.sign(r.x)*push*(tall?4:Math.max(4,half+2.8-(r.x<0?4.8:4.1))),ry=ex*sec*.12+ex*r.x+(p>.2?0:0);const co=Math.cos(ry),si=Math.sin(ry);
       const shake=igni*(1-ex)*.012;
       for(const q of r.parts){const e=cl(ex*1.35-q.seed*.35);const ey=e*e*(3-2*e);let hx=mix(q.home.x,q.ex[0],ey),hz=mix(q.home.z,q.ex[2],ey),hy=mix(q.home.y+y0,q.ex[1]-r.tall/2+mid,ey);
         let x=X+hx*co+hz*si+Math.sin(sec*50+r.x)*shake,z=-hx*si+hz*co,y=hy+Math.cos(sec*43+r.x)*shake,s=1,rot=ry+ey*q.i*.5*Math.sin(sec*.2);
         if(mg>0){const t=cl(mg*1.5-q.seed*.5),k=t*t*(3-2*t),dx=x-MO.x,dy=y-MO.y,a=k*k*7,m=1-Math.pow(k,1.6),bul=1+Math.sin(k*Math.PI)*.35;x=MO.x+(dx*Math.cos(a)-dy*Math.sin(a))*m*bul;y=MO.y+(dx*Math.sin(a)+dy*Math.cos(a))*m*bul;z=z*m+Math.sin(k*Math.PI)*4*(q.seed-.4);s=1-k*.86;if(t>=1)s=.0001;q.mesh.rotation.z=k*(q.seed-.5)*14;q.mesh.rotation.x=k*q.seed*9}else q.mesh.rotation.x=q.mesh.rotation.z=0;
+        if(intro){const t=cl((it-1.52-Math.abs(r.x)*.05-q.seed*.28)/.8);if(t<1){const k=1-Math.pow(1-t,2.6),u=1-k,arc=Math.sin(k*Math.PI);x=mix(MO.x,x,k);y=mix(MO.y,y,k)+arc*(3+q.seed*4);z=mix(MO.z,z,k)+arc*(2+q.seed*3);s=t<=0?.0001:mix(.12,1,k)*(1+.14*Math.sin(k*Math.PI));q.mesh.rotation.z=u*(q.seed-.5)*16;q.mesh.rotation.x=u*q.seed*12;rot+=u*8}}
         q.mesh.visible=show;q.mesh.position.set(x,y,z);q.mesh.rotation.y=rot;q.mesh.scale.setScalar(s)}
       for(const f of r.fire){f.visible=igni>0&&ex<.4;f.position.set(X,y0+.02-(r.key==='shuttle'?-.1:0),0)}r.X=X;r.y0=y0}
     flame.uniforms.p.value=Math.max(.001,igni*(1-ss(.25,.29,p)));
     // smoke
     const sm=ss(.05,.24,p);smoke.visible=sm>0&&p<.3;if(smoke.visible){for(let i=0;i<NS;i++){const q=pf[i],k=cl(sm*1.5-q.d);M.compose(A.set(q.x+q.vx*k*1.5,q.s*k*.5+q.up*k*k,.4+q.z+q.vz*k),Q,B.setScalar(Math.max(.0001,q.s*Math.pow(k,.6)*1.25*(1-ss(.9,1.4,k)*.3))));smoke.setMatrixAt(i,M)}smoke.instanceMatrix.needsUpdate=true}
-    ground.visible=pads.visible=p<.3;pads.scale.x=tall?.66:1;smoke.scale.x=tall?.8:1;
+    ground.visible=pads.visible=p<.3;pads.scale.x=tall?.66:cl(cam.aspect/1.62,1,1.42);smoke.scale.x=tall?.8:pads.scale.x;
     // Earth and fleet
     earth.visible=er>0;const pop=er*(1+.12*Math.sin(er*Math.PI));earth.position.set(mix(MO.x,C.x,Math.min(1,er*1.15)),C.y,0);if(er>=1||p>.755)earth.position.copy(C);earth.scale.setScalar(Math.max(.001,pop));earth.rotation.y=-.5+(p-.8)*4+Math.sin(sec*.06)*.35;sats.visible=er>.2&&so<.75;sats.position.copy(C);sats.material.uniforms.grow.value=ss(.745,.80,p);pk+=((pick>=0?1:0)-pk)*.12;sats.material.uniforms.pk.value=pk;
     solar.visible=so>0;solar.position.copy(C);if(so>0){solar.rotation.z=tall?-Math.PI/2:0;solar.rotation.x=0;const s=F*mix(.6,1,so);solar.scale.setScalar(s);for(const k in bodies)if(bodies[k].mesh)bodies[k].mesh.rotation.y=sec*(k==='sun'?.03:.12)}
@@ -130,13 +146,17 @@ export function flight(root){
     sky.draw({t:sec,sun:1-ss(.09,.2,p),sunY:mix(tall?.40:.44,-.5,ss(.07,.2,p)),stars:ss(.7,.8,p),lift:p*5,mx:sx,my:sy});
     ren.render(scene,cam);
     // words
+    const said=intro?ss(2.7,3.4,it):1;if(intro||!settled){settled=!intro;const cx=W/2;letters.forEach((l,i)=>{const t=intro?cl((it-1.6-i*.055)/.65):1,k=1-Math.pow(1-t,3),u=1-k;l.e.style.transform=t>=1?'':`translate(${(u*(cx-l.x)).toFixed(1)}px,${(u*(H*.55-l.y)-Math.sin(k*Math.PI)*H*.08).toFixed(1)}px) rotate(${(u*(i%2?-260:220)).toFixed(0)}deg) scale(${(t<=0?0:k*(1+.35*Math.sin(k*Math.PI))).toFixed(3)})`})}
     root.style.setProperty('--p',p.toFixed(4));root.classList.toggle('dark',(p>.17&&p<.285)||p>.635);root.classList.toggle('far',p>.9);
-    for(const c of caps){const o=ss(c.a,c.a+.022,p)*(1-ss(c.b-.022,c.b,p));const f=c.a<=0?1-ss(c.b-.03,c.b,p):o;c.e.style.opacity=f;c.e.style.visibility=f<.01?'hidden':'visible';c.e.style.setProperty('--o',f)}
-    const nm=1-ss(.05,.085,p);for(const n of names){const[X,Y]=scr(n.r.X,tall?(n.i%2?-1.05:-.4):-.42,0);n.e.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) translateX(-50%)`;n.e.style.opacity=nm;n.e.style.visibility=nm<.01||X<(tall?26:30)||X>W-30?'hidden':'visible'}
-    const tg=ss(.335,.36,p)*(1-ss(.585,.605,p));for(const g of tags){const m=g.p.mesh.position,[X,Y]=scr(m.x+(tall?.45:.62),m.y,m.z),o=tg*(1-ss(H*.27,H*.4,Math.abs(Y-H*(tall?.42:.52))));g.e.style.transform=`translate(${Math.min(X,W-(tall?218:0)).toFixed(1)}px,${Y.toFixed(1)}px)`;g.e.style.opacity=o;g.e.style.visibility=o<.02?'hidden':'visible'}
+    for(const c of caps){const o=ss(c.a,c.a+.022,p)*(1-ss(c.b-.022,c.b,p));const f=c.a<=0?(1-ss(c.b-.03,c.b,p))*(c.e===titleEl?1:said):o;c.e.style.opacity=f;c.e.style.visibility=f<.01?'hidden':'visible';c.e.style.setProperty('--o',f)}
+    const nm=(1-ss(.05,.085,p))*said;for(const n of names){const[X,Y]=scr(n.r.X,tall?(n.i%2?-1.05:-.4):-.42,0);n.e.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) translateX(-50%)`;n.e.style.opacity=nm;n.e.style.visibility=nm<.01||X<(tall?26:30)||X>W-30?'hidden':'visible'}
+    const tg=ss(.335,.36,p)*(1-ss(.585,.605,p));for(const g of tags){const m=g.p.mesh.position,[X,Y]=scr(m.x+(tall?.45:.62),m.y,m.z),o=tg*(1-ss(H*.27,H*.4,Math.abs(Y-H*(tall?.42:.52))));g.X=Math.min(X,W-(tall?218:0));g.Y=Y;g.o=o}{const L=tags.filter(g=>g.o>.02).sort((a,b)=>a.Y-b.Y),gap=62;for(const g of L)g.y=g.Y;for(let n=0;n<6;n++)for(let i=1;i<L.length;i++){const d=gap-(L[i].y-L[i-1].y);if(d>0){L[i-1].y-=d/2;L[i].y+=d/2}}for(const g of tags){const v=g.o>.02;g.e.style.visibility=v?'visible':'hidden';if(!v)continue;const lw=tall?26:66,dy=g.Y-g.y;g.e.style.transform=`translate(${g.X.toFixed(1)}px,${g.y.toFixed(1)}px)`;g.e.style.opacity=g.o;g.e.style.setProperty('--ang',(-Math.atan2(dy,lw)*57.296).toFixed(1)+'deg');g.e.style.setProperty('--len',(Math.hypot(lw,dy)/lw).toFixed(3))}}
     const wo=ss(.94,.97,p);for(const w of worlds){const s=solar.scale.x;v.copy(w.b.pos).sub(bodies.earth.pos);if(tall)v.set(v.z?0+v.y:v.y,-v.x,v.z);const bx=C.x+(tall?0:v.x*s),by=C.y+(tall?v.y*s:0),bz=v.z*s,rr=w.b.r*s;const q=tall?scr(bx+rr+(w.e.dataset.world==='saturn'?.75*s:0),by,bz):scr(bx,by-rr*1.15-(w.e.dataset.world==='saturn'?.95*s:0),bz);w.e.style.transform=tall?`translate(${(q[0]+12).toFixed(1)}px,${q[1].toFixed(1)}px) translateY(-50%)`:`translate(${q[0].toFixed(1)}px,${(q[1]+8).toFixed(1)}px) translateX(-50%)`;w.e.style.opacity=wo;w.e.style.visibility=wo<.02?'hidden':'visible'}
   }
-  size();p=to;frame(performance.now());
+  // the title is thrown out letter by letter, so each one needs its resting place
+  const measure=()=>{const b=stage.getBoundingClientRect();for(const l of letters){const t=l.e.style.transform;l.e.style.transform='';const q=l.e.getBoundingClientRect();l.x=q.left-b.left+q.width/2;l.y=q.top-b.top+q.height/2;l.e.style.transform=t}};
+  titleEl.setAttribute('aria-label',titleEl.textContent.trim());for(const sp of titleEl.querySelectorAll('span')){const w=sp.textContent;sp.textContent='';sp.setAttribute('aria-hidden','true');for(const ch of w){const e=document.createElement('i');e.textContent=ch===' '?'\u00a0':ch;if(ch===' ')e.style.width='.3em';sp.append(e);letters.push({e,x:0,y:0})}}
+  size();p=to;if(still||p>.04)it=IN;measure();document.fonts?.ready.then(measure);lastSec=performance.now()/1000;frame(performance.now());
   let prev=0,slow=0;const loop=now=>{/* drop detail once or twice if this device is struggling */const dt=now-prev;prev=now;if(seen&&dt<400){slow=slow*.96+dt*.04;if(slow>30&&q<2){q++;slow=0;ren.setPixelRatio(q===1?1.1:.8);ren.setSize(W,H,false)}}const mv=Math.abs(to-p)>.00002;if(seen){p=mv?p+(to-p)*.11:to;if(!still||dirty){frame(now);dirty=false}}requestAnimationFrame(loop)};requestAnimationFrame(loop);
-  globalThis.__flight={set:x=>{p=to=x;frame(performance.now())}};
+  globalThis.__flight={set:(x,i)=>{it=i??IN;p=to=x;lastSec=performance.now()/1000;frame(performance.now())}};
 }

@@ -1,5 +1,6 @@
 import * as T from './vendor/three.module.min.js';
 import * as FX from './street-fx.js';
+import {makeGuppy,makeBubbles} from './guppy.js';
 await Promise.race([document.fonts.load('850 40px Anybody'),new Promise(r=>setTimeout(r,1800))]).catch(()=>{});
 import {places,kinds,lookFor} from './tours-data.js';
 import {FREE,canWalk,isMember} from './access.js';
@@ -159,11 +160,25 @@ $('#go').onclick=async()=>{begin();busy=true;kick=calm?0:-24;await fly({p:[0,2.6
 world.addEventListener('wheel',e=>{if(!started||e.ctrlKey)return;if(mode==='street'&&pos.z<-len+GAP-8&&e.deltaY>0)return;e.preventDefault();walk(e.deltaY*.0011)},{passive:false});
 let drag=null;canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,m:0};canvas.setPointerCapture(e.pointerId)});
 canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;if(!started||flying)return;lookX=Math.max(-1.7,Math.min(1.7,lookX+dx*.0045));if(mode==='street'&&e.pointerType==='touch')walk(-dy*.0035)});
-canvas.addEventListener('pointerup',e=>{if(drag&&drag.m<8&&started&&!busy){const r=canvas.getBoundingClientRect(),q=new T.Raycaster();q.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);if(mode==='street'){const h=q.intersectObjects(hit)[0];if(h){const id=h.object.userData.id;near?.id===id&&Math.abs(pos.z-spots[id].z)<2?enter(id):goTo(id)}}else{const h=q.intersectObjects(screens.map(s=>s.mesh))[0];if(h&&stop===h.object.userData.film+1&&here.videos.length)play(h.object.userData.film);else if(h)next()}}drag=null});canvas.addEventListener('pointercancel',()=>drag=null);
+canvas.addEventListener('pointerup',e=>{if(drag&&drag.m<8&&started&&!busy){const r=canvas.getBoundingClientRect(),q=new T.Raycaster();q.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);if(q.intersectObject(gup.g,true).length)fish.poke=performance.now();else if(mode==='street'){const h=q.intersectObjects(hit)[0];if(h){const id=h.object.userData.id;near?.id===id&&Math.abs(pos.z-spots[id].z)<2?enter(id):goTo(id)}}else{const h=q.intersectObjects(screens.map(s=>s.mesh))[0];if(h&&stop===h.object.userData.film+1&&here.videos.length)play(h.object.userData.film);else if(h)next()}}drag=null});canvas.addEventListener('pointercancel',()=>drag=null);
 const keys={};addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||!started||world.getBoundingClientRect().bottom<120)return;if(/^Arrow|^[wasd]$/i.test(e.key)){keys[e.key.toLowerCase()]=1;e.preventDefault();if(mode==='hall'&&!e.repeat){if(/up|right|w|d$/i.test(e.key))next();else next(-1)}}if(e.key==='Enter'&&near&&e.target===document.body)enter(near.id);if(e.key==='Escape'&&mode==='hall'&&!busy)leave()});addEventListener('keyup',e=>delete keys[e.key.toLowerCase()]);
 for(const[id,v]of[['#fwd',1],['#back',-1]]){const b=$(id);let t;const on=e=>{e.preventDefault();if(mode==='hall')return next(v);t=setInterval(()=>walk(v*.05),30)};b.addEventListener('pointerdown',on);for(const k of['pointerup','pointerleave','pointercancel'])b.addEventListener(k,()=>clearInterval(t));b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')mode==='hall'?next(v):walk(v*.8)})}
 $('#jump').onchange=e=>{if(e.target.value)goTo(e.target.value);e.target.value='';e.target.blur()};$('#leave').onclick=()=>{if(!busy)leave()};
 document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;if(b=q('[data-enter]'))enter(b.dataset.enter);else if(q('[data-next]'))next();else if(b=q('[data-play]'))play(+b.dataset.play);else if(q('[data-out]')&&!busy)leave();else if(b=q('[data-visit]')){world.scrollIntoView({behavior:calm?'auto':'smooth'});goTo(b.dataset.visit).then(()=>enter(b.dataset.visit))}});
+
+/* ---------- your guide: the guppy swims ahead of you ---------- */
+const gup=makeGuppy(new T.MeshPhysicalMaterial({vertexColors:true,roughness:.36,metalness:.05,clearcoat:.8,clearcoatRoughness:.2,side:T.DoubleSide})),bub=makeBubbles(64),shade=new T.Mesh(new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:0x1a0408,transparent:true,opacity:.34,depthWrite:false}));shade.rotation.x=-Math.PI/2;
+const fish={p:new T.Vector3(0,1.6,2),v:0,h:Math.PI/2,rest:0,ph:0,b:0,poke:-1e9,roll:0},FT=new T.Vector3(),FO=new T.Vector3();
+const near2=(a,b)=>b+Math.round((a-b)/(Math.PI*2))*Math.PI*2;
+function guide(dt,now){const inside=mode==='hall';if(gup.g.parent!==scene){scene.add(gup.g,bub.mesh,shade);bub.clear();fish.rest=0;fish.snap=1}
+  const a=yaw+lookX*.65,wait=!started&&!inside,D=inside?4.7:wait?(small?13:10):small?6.8:5.8,side=inside?-1.5:wait?(small?-2.6:3.6):0,E=wait?cam.position:pos;FT.set(E.x-Math.sin(a)*D+Math.cos(a)*side,Math.max(1.25,E.y-.95),E.z-Math.cos(a)*D-Math.sin(a)*side);FT.x+=Math.sin(now/900)*.32*Math.cos(a);FT.z-=Math.sin(now/900)*.32*Math.sin(a);
+  FO.copy(fish.p);if(fish.snap||fish.p.distanceTo(FT)>16){fish.p.copy(FT);FO.copy(FT);fish.snap=0}else{fish.p.lerp(FT,1-Math.exp(-dt*5));const g=fish.p.distanceTo(FT);if(g>2.4)fish.p.lerp(FT,1-2.4/g)}const dx=fish.p.x-FO.x,dz=fish.p.z-FO.z,sp=dt>0?Math.hypot(dx,dz)/dt:0;fish.v+=(sp-fish.v)*Math.min(1,dt*6);
+  // moving: point where it is going. waiting: turn round and look at you
+  if(fish.v>1.1)fish.rest=0;else fish.rest+=dt;let h=a+Math.PI/2;if(fish.v>1.1&&sp>.4)h=Math.atan2(-dz,dx);else if(fish.rest>1.1)h=a-Math.PI/2+.62+Math.sin(now/1700)*.35;
+  const spin=Math.max(0,1-(now-fish.poke)/900);h=near2(h,fish.h);const turn=(h-fish.h)*Math.min(1,dt*3.4);fish.h+=turn;fish.roll+=(Math.max(-.5,Math.min(.5,turn/Math.max(dt,.004)*.16))-fish.roll)*Math.min(1,dt*5);
+  fish.ph+=dt*(.75+Math.min(1.5,fish.v*.11)+spin*2);const k=inside?.30:.40,g=gup.g;g.position.copy(fish.p);g.position.y+=calm?0:Math.sin(now/620)*.11+Math.sin(spin*Math.PI)*.7;g.scale.setScalar(k);g.rotation.order='YXZ';g.rotation.set(fish.roll,fish.h+spin*spin*Math.PI*4,Math.sin(now/800)*.06);gup.tick(calm?.3:fish.ph,Math.min(1.35,.8+fish.v*.05));
+  shade.position.set(fish.p.x,inside?.03:.14,fish.p.z);shade.scale.set(k*1.5,k*1.5,1);
+  fish.b-=dt;gup.open(Math.max(0,.34-Math.abs(fish.b-.02)*3.2)+spin*.6);if(!calm&&fish.b<0){fish.b=spin>0?.03:fish.v>1.1?.13+Math.random()*.1:.34+Math.random()*.35;const c=Math.cos(g.rotation.y),n=-Math.sin(g.rotation.y);for(let i=0;i<(fish.rest>1?2:1);i++)bub.emit(g.position.x+c*k*2,g.position.y+k*.1,g.position.z+n*k*2,k*.42,c*1.3,.1,n*1.3,2.4)}bub.tick(dt)}
 
 /* ---------- drawing ---------- */
 let baseFov=60;function size(){const w=world.clientWidth,h=world.clientHeight;renderer.setSize(w,h,false);{const b=renderer.getDrawingBufferSize(new T.Vector2());rd.u.res.value.copy(b);const k=small?.42:.5;mirror.setSize(Math.max(8,b.x*k|0),Math.max(8,b.y*k|0))}cam.aspect=w/h;baseFov=Math.min(88,Math.max(56,2*Math.atan(Math.tan(33*Math.PI/180)/cam.aspect)*180/Math.PI));cam.fov=baseFov;cam.updateProjectionMatrix();if(mode==='hall'&&stop>0&&stop<=hall.userData.n&&!flying){pos.x=Math.max(-10.5,12.4-filmDist(screens[stop-1]))}}
@@ -181,6 +196,7 @@ function frame(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
   const jt=(now-jolt)/1000,jk=calm||jt>.28?0:(1-jt/.28)*.05;
   if(idle){cam.position.z-=Math.min(14,(now-t00)/1000*.55);cam.position.y+=Math.min(1.2,(now-t00)/1000*.05)}
   cam.rotation.set(pitch+Math.sin(now/17)*jk*.3,yaw+lookX+(idle?Math.sin(now/3800)*.07:0),roll+Math.sin(now/21)*jk*.4);const fv=baseFov+kick+walkk*(calm?0:2.5);if(Math.abs(cam.fov-fv)>.02){cam.fov=fv;cam.updateProjectionMatrix()}
+  guide(dt,now);
   if(visible){slow=slow*.95+Math.min(200,now-lastT)*.05;if(slow>36&&detail>-1&&now-t00>2500+(1-detail)*900||slow>120&&detail>-1&&now-t00>900){detail=slow>120?-1:detail-1;slow=20;renderer.setPixelRatio(detail>0?1.15:detail?.6:.9);size()}if(mode==='street'){cam.updateMatrixWorld();live(now)}renderer.render(scene,cam);placeFilm()}lastT=now;requestAnimationFrame(frame)}
 Promise.race([Promise.all([document.fonts.load('850 40px Anybody')]),new Promise(r=>setTimeout(r,1500))]).then(()=>requestAnimationFrame(frame));
 const want=()=>{const id=location.hash.slice(1);if(spots[id]&&here?.id!==id)goTo(id).then(()=>enter(id))};addEventListener('hashchange',want);want();
