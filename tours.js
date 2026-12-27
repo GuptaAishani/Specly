@@ -1,17 +1,15 @@
 import * as T from './vendor/three.module.min.js';
-import {places,kinds,lookFor,sampleNames} from './tours-data.js';
+import {places,kinds,lookFor} from './tours-data.js';
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const yt=id=>`https://www.youtube.com/watch?v=${id}`;
 // Videos can only play inside the page on a normal website, so a preview opens YouTube instead.
 const canEmbed=/github\.io$|specly/.test(location.hostname)||location.search.includes('embed');
-const home=/github\.io$|localhost|specly/.test(location.hostname)?'./':'https://guptaaishani.github.io/Specly/';
-if(home!=='./')document.querySelectorAll('a[href^="./"]').forEach(a=>{if(!a.getAttribute('href').includes('tours'))a.href=home+a.getAttribute('href').slice(2)});
 let seen=[];try{seen=JSON.parse(localStorage.getItem('specly-tour-stamps')||'[]')}catch{}
 const stamp=id=>{if(!seen.includes(id)){seen.push(id);try{localStorage.setItem('specly-tour-stamps',JSON.stringify(seen))}catch{}}count()};
 const count=()=>$('#stamps').textContent=`${seen.length} of ${places.length} visited`;
 
 /* ---------- the list under the street ---------- */
-$('#groups').innerHTML=Object.entries(kinds).map(([k,label])=>`<div class="group"><h3>${label}</h3><div>${places.filter(p=>p.kind===k).map(p=>`<div class="place"><strong>${esc(p.name)}</strong><span>${esc(p.what)}, ${esc(p.where)}</span><button class="button small" data-visit="${p.id}">Walk in</button><div class="vids">${p.videos.map(([id,t])=>`<a href="${yt(id)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}${p.link?`<a href="${p.link[0]}" target="_blank" rel="noopener">${esc(p.link[1])}</a>`:''}</div></div>`).join('')}</div></div>`).join('');
+$('#groups').innerHTML=Object.entries(kinds).map(([k,label])=>`<div class="group"><h3>${label}</h3><div>${places.filter(p=>p.kind===k).map(p=>`<div class="place"><strong>${esc(p.name)}</strong><span>${esc(p.what)}, ${esc(p.where)}</span><div class="acts"><button class="button small" data-visit="${p.id}">Walk in</button><a class="button small" href="./company.html?c=${p.id}#projects">Explore projects</a></div><div class="vids">${p.videos.map(([id,t])=>`<a href="${yt(id)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}${p.link?`<a href="${p.link[0]}" target="_blank" rel="noopener">${esc(p.link[1])}</a>`:''}</div></div>`).join('')}</div></div>`).join('');
 $('#jump').innerHTML='<option value="">Pick a company</option>'+Object.entries(kinds).map(([k,l])=>`<optgroup label="${l}">${places.filter(p=>p.kind===k).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</optgroup>`).join('');
 
 /* ---------- 3D setup ---------- */
@@ -93,7 +91,7 @@ function buildHall(p){
   screens=[];for(let i=0;i<n;i++){const z=-20-i*20,v=p.videos[i],W=12.8,h=7.2;
     s.add(box(.5,h+.7,W+.7,M.ink,12.75,5.1,z));const sc=sign(W,h,(x,w,hh)=>{x.fillStyle='#141414';x.fillRect(0,0,w,hh);x.fillStyle='#f3e53d';x.beginPath();x.arc(w/2,hh*.36,76,0,7);x.fill();x.fillStyle='#141414';x.beginPath();x.moveTo(w/2-22,hh*.36-36);x.lineTo(w/2+42,hh*.36);x.lineTo(w/2-22,hh*.36+36);x.fill();x.fillStyle='#fff';x.textAlign='center';const t=v?v[1]:p.link[1];x.font=SER.replace('$',74);wrap(x,t,w-160).forEach((l,j)=>x.fillText(l,w/2,hh*.68+j*78))},90);sc.position.set(12.45,5.1,z);sc.rotation.y=-Math.PI/2;sc.userData.film=i;s.add(sc);screens.push({mesh:sc,z,W,h,video:v});
     const it=items[i%items.length]();it.position.x+=-7.4;it.position.z+=z+1;if(p.kind==='rocket'&&i===0)it.position.y=0;s.add(it);track(it);s.add(flat(8.6,11,new T.MeshBasicMaterial({color:0,transparent:true,opacity:.13}),-7.4,.02,z))}
-  const out=sign(9,3.4,(x,w,h)=>{x.fillStyle='#d7261e';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.textAlign='center';fit(x,'Now you build something',SER,w-80,96);x.fillText('Now you build something',w/2,140);fit(x,sampleNames[p.sample],CAPS,w-90,54);x.fillText(sampleNames[p.sample],w/2,240)},100);out.position.set(0,7.4,-L-2.6);const door=grp(box(5,5,.1,M.warm,0,2.5,0),box(.4,5.2,.3,M.hi,-2.7,2.6,0),box(.4,5.2,.3,M.hi,2.7,2.6,0),box(5.8,.4,.3,M.hi,0,5.2,0));door.position.z=-L-2.7;s.add(out,door);
+  const out=sign(9,3.4,(x,w,h)=>{x.fillStyle='#d7261e';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.textAlign='center';fit(x,'Now you build something',SER,w-80,96);x.fillText('Now you build something',w/2,140);fit(x,'Projects that fit '+p.name,CAPS,w-90,54);x.fillText('Projects that fit '+p.name,w/2,240)},100);out.position.set(0,7.4,-L-2.6);const door=grp(box(5,5,.1,M.warm,0,2.5,0),box(.4,5.2,.3,M.hi,-2.7,2.6,0),box(.4,5.2,.3,M.hi,2.7,2.6,0),box(5.8,.4,.3,M.hi,0,5.2,0));door.position.z=-L-2.7;s.add(out,door);
   s.userData={L,crane,n};return s}
 
 /* ---------- moving around ---------- */
@@ -103,7 +101,7 @@ const angle=(a,b)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a));
 function fly(to,ms){return new Promise(done=>{if(calm)ms=1;flying={a:{p:pos.clone(),y:yaw,t:pitch},b:{p:new T.Vector3(...to.p),y:angle(yaw,to.y??yaw),t:to.t??0},s:performance.now(),ms,done};vel=0;lookX=0})}
 const fade=on=>new Promise(r=>{const f=$('#fade');f.style.transition=`opacity ${calm?0:on?.35:.6}s`;f.style.opacity=on?1:0;setTimeout(r,calm?1:on?360:200)});
 const card=(h,short)=>{const c=$('#card');c.className='tourcard'+(short?' short':'');c.innerHTML=h};
-function streetCard(p){near=p;card(p?`<h2>${esc(p.name)}</h2><p class="where">${esc(p.what)}</p><p>${esc(p.note)}</p><div class="row"><button class="button primary" data-enter="${p.id}">Walk in</button></div>`:'')}
+function streetCard(p){near=p;card(p?`<h2>${esc(p.name)}</h2><p class="where">${esc(p.what)}</p><p>${esc(p.note)}</p><div class="row"><button class="button primary" data-enter="${p.id}">Walk in</button><a class="button" href="./company.html?c=${p.id}#projects">Explore projects</a></div>`:'')}
 let busy=false;
 async function goTo(id){if(busy)return;busy=true;begin();if(mode==='hall')await leave(true);const s=spots[id];closeFilm();const d=Math.abs(pos.z-s.z);await fly({p:[0,2.6,s.z+9],y:0,t:.03},Math.min(2600,500+d*14));await fly({p:[-s.side*1.5,2.7,s.z],y:-s.side*Math.PI/2,t:.12},900);streetCard(places.find(p=>p.id===id));busy=false}
 async function enter(id){if(busy)return;const p=places.find(x=>x.id===id),s=spots[id];if(mode!=='street')return;if(Math.abs(pos.z-s.z)>6)await goTo(id);busy=true;card('');near=null;
@@ -112,7 +110,7 @@ async function enter(id){if(busy)return;const p=places.find(x=>x.id===id),s=spot
   await fly({p:[.6,3,7],y:.06,t:.03},2300);hallCard();busy=false}
 function hallCard(){const p=here,n=hall.userData.n;if(stop===0)return card(`<h2>${esc(p.name)}</h2><p class="where">${esc(p.where)}</p><p>${esc(p.note)}</p><h3 style="margin-top:12px">Look for</h3><ul>${lookFor[p.kind].map(x=>`<li>${x}</li>`).join('')}</ul><div class="row"><button class="button primary" data-next>Start the tour</button></div>`);
   if(stop<=n){const v=p.videos[stop-1];return card(`<h3>${p.videos.length>1?`Stop ${stop} of ${n}`:'The tour'}</h3><p>${esc(v?v[1]:p.link[1])}</p><div class="row">${v?`<button class="button rbf" data-play="${stop-1}">Play tour</button>`:`<a class="button rbf" href="${p.link[0]}" target="_blank" rel="noopener">${esc(p.link[1])}</a>`}<button class="button" data-next>${stop<n?'Next stop':'Finish'}</button></div>`,true)}
-  card(`<h2>Your turn</h2><p>You saw how ${esc(p.name)} does it. Now try a small version: <strong>${sampleNames[p.sample].toLowerCase()}</strong>. It is free, and you test your design against real numbers.</p><div class="row"><a class="button rbf" href="${home}?sample=${p.sample}">Try the project</a><button class="button" data-out>Visit another</button></div>`)}
+  card(`<h2>Your turn</h2><p>You saw how ${esc(p.name)} does it. Now build something that fits. There are four project ideas for this place.</p><div class="row"><a class="button rbf" href="./company.html?c=${p.id}#projects">Explore projects</a><button class="button" data-out>Visit another</button></div>`)}
 const filmDist=s=>{const hf=2*Math.atan(Math.tan(cam.fov*Math.PI/360)*cam.aspect);return Math.min(23,Math.max(s.W/2/Math.tan(hf/2)*1.06,s.h/2/Math.tan(cam.fov*Math.PI/360)*1.5))};
 async function next(d=1){if(busy||mode!=='hall')return;const n=hall.userData.n,t=Math.max(0,Math.min(n+1,stop+d));if(t===stop)return;busy=true;closeFilm();card('');stop=t;
   if(stop===0)await fly({p:[.6,3,7],y:.06,t:.03},1300);

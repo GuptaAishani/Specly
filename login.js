@@ -132,7 +132,7 @@ function renderCheckEmail(email, kind='confirmation'){
 }
 
 function renderSignedIn(user){
-  card.innerHTML = `<p class="eyebrow">Signed in</p><h2>Your account is ready.</h2><p class="auth-subtitle">Signed in as <strong>${esc(user.email || '')}</strong>.</p><div class="auth-actions"><a class="button primary" href="./">Open Specly →</a><a class="button ghost" href="./commerce.html">Account &amp; billing</a></div>`;
+  card.innerHTML = `<p class="eyebrow">Signed in</p><h2>Your account is ready.</h2><p class="auth-subtitle">Signed in as <strong>${esc(user.email || '')}</strong>.</p><div class="auth-actions"><a class="button primary" href="./projects.html">Open Specly →</a><a class="button ghost" href="./commerce.html">Account &amp; billing</a></div>`;
   setBusy(false);
 }
 
@@ -159,7 +159,7 @@ async function routeAfterAuth(user){
       return;
     }
     const subscription = await getSubscription(user.id);
-    if(subscription && ['trialing','active'].includes(subscription.status)) location.replace('./');
+    if(subscription && ['trialing','active'].includes(subscription.status)) location.replace('./projects.html');
     else location.replace('./commerce.html');
   }catch(error){
     routing = false;

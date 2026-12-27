@@ -1,2 +1,15 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f3e53d"><meta name="description" content="Generate a guided engineering project, test your design, and create portfolio evidence for internship and job applications."><title>Specly — Engineering projects for your portfolio</title><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./theme.css"></head><body><a href="#main" class="skip">Skip to workspace</a><div id="app"></div><div id="toast" role="status" aria-live="polite"></div><script type="module" src="./boot.js"></script><script src="./analytics.js"></script></body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f3e53d"><title>Specly | See inside aerospace. Build something real.</title><meta name="description" content="Walk inside aerospace companies, then build engineering projects that fit the ones you like. Made for engineering students."><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./theme.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="topbar" data-header="home"></header>
+<main id="main" class="sample-main">
+<section class="hero"><div class="heroin"><h1><b>See inside aerospace.</b><em>Then build something real.</em></h1><p>Walk through real companies. Find the one you like. Make a project that fits it.</p><div class="herobtns"><a class="button rbf big" href="./tours.html">Start a tour</a><a class="button big" href="./projects.html">See projects</a></div></div><div class="heroart" id="heroart" aria-hidden="true"></div></section>
+<a class="tourband" href="./tours.html"><img src="./street.webp" alt="A drawn street of aerospace company buildings at dusk" width="1600" height="800"><span><strong>Walk inside 31 places</strong><em>Open the door. Watch the real tour.</em><i class="button big rbf">Start walking</i></span></a>
+<div class="sectionbar"><h2>Pick your company</h2><p>Each one has its tour and projects that fit.</p></div><div id="picks" class="picks"></div>
+<section class="twoup"><a href="./projects.html"><strong>Practice projects</strong><span>Move the sliders until your design hits the numbers. Three are free.</span></a><a href="./company.html"><strong>Projects by company</strong><span>Four ideas for every place on the street, with the tools you need.</span></a></section>
+</main><footer class="sitefoot" data-footer></footer>
+<script type="module">import './site.js';import {places} from './tours-data.js';import {samples,sampleDiagram} from './sample-engine.js';
+// Old links and sign-in emails that land here still work.
+if(/sample=|access_token|code=|type=recovery/.test(location.search+location.hash))location.replace((/sample=/.test(location.search)?'./projects.html':'./login.html')+location.search+location.hash);
+document.querySelector('#heroart').innerHTML=sampleDiagram(0,samples[0].design);
+document.querySelector('#picks').innerHTML=places.map(p=>`<a href="./company.html?c=${p.id}">${p.name}</a>`).join('');</script></body></html>

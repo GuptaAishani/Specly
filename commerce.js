@@ -41,7 +41,7 @@ function renderSignedOut() {
       <a class="button ghost" href="./login.html?mode=signup&next=checkout">Create account</a>
     </div>
     <small>Previously used the old email-link sign in? On the login page, choose <strong>Forgot password</strong> once to create a password for that same account.</small>
-    <a class="button ghost" style="margin-top:18px" href="./">Try the free samples</a>`;
+    <a class="button ghost" style="margin-top:18px" href="./projects.html">Try the free samples</a>`;
   setBusy(false);
 }
 
@@ -73,7 +73,7 @@ function renderMember(user, subscription){
     ${end?`<p>${trialing?'First 3 days end':'Current billing period ends'} <strong>${esc(formatDate(end))}</strong>${subscription.cancel_at_period_end?' · cancellation scheduled':''}.</p>`:''}
     <p class="returning-member-note">You can close Specly and come back anytime. This browser keeps your session when possible; if you are signed out later, use this same email to regain access.</p>
     <div class="actions">
-      <a class="button primary" href="./">Open member studio →</a>
+      <a class="button primary" href="./projects.html">Open member studio →</a>
       <button class="button ghost" id="portal-button" type="button">Manage billing</button>
       <a class="button ghost" href="./login.html?mode=set-password&next=account">Sign-in settings</a>
       <button class="textbutton" id="signout-button" type="button">Sign out</button>
