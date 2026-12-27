@@ -2,7 +2,7 @@ import {projectTabs} from './site.js';
 import {roles} from './roles-data.js';
 import {places,sampleNames} from './tours-data.js';
 import {own} from './ideas-data.js';
-import {isMember} from './access.js';
+import {isMember,FREE} from './access.js';
 // Roles anyone can open. The rest come with full access. To change which are free, edit this list.
 const FREE_ROLES=['propulsion','mechanical-structures'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -16,7 +16,7 @@ if(R&&!open(key)){
 }else if(R){
   document.title=`${R.name} projects | guppyfish`;
   main.innerHTML=`${projectTabs('role')}<section class="cohead"><h1>${job?'Stand out for this role':R.name}</h1><p>${job?`<strong>${esc(job)}</strong>${at?`, ${esc(at)}`:''}. Pick one of these, finish it, and put it at the top of your resume.`:'Pick one, finish it, and put it at the top of your resume.'}</p>${job?'<div class="herobtns"><a class="button big" href="./internships.html">Back to internships</a></div>':''}</section>
-  <div class="ideas${co?"":" three"}">${co?idea(own[co.id],`Inspired by ${co.name}`):''}${R.ideas.map(x=>idea(x,`Good for ${R.name.toLowerCase().replace(/\brf\b/,'RF').replace(/\bgnc\b/,'GNC').replace(/\bit\b/,'IT').replace('earth','Earth')}`)).join('')}</div>
+  <div class="ideas${co&&(member||FREE.includes(co.id))?"":" three"}">${co&&(member||FREE.includes(co.id))?idea(own[co.id],`Inspired by ${co.name}`):''}${R.ideas.map(x=>idea(x,`Good for ${R.name.toLowerCase().replace(/\brf\b/,'RF').replace(/\bgnc\b/,'GNC').replace(/\bit\b/,'IT').replace('earth','Earth')}`)).join('')}</div>
   <a class="trynow" href="./projects.html?sample=${R.sample}"><strong>Try one right now, free</strong><span>${sampleNames[R.sample]}. Move the sliders and test it.</span></a>${co?`<p class="nextco"><a href="./company.html?c=${co.id}">More about ${co.name}</a><a href="./role.html">All roles</a></p>`:'<p class="nextco"><a href="./role.html">All roles</a><a href="./internships.html">See internships</a></p>'}`;
 }else{
   const E=Object.entries(roles),row=([k,r])=>`<a href="./role.html?r=${k}"><strong>${r.name}</strong><span>${r.ideas.map(i=>i[0]).join(', ')}</span></a>`,free=E.filter(([k])=>open(k)),shut=E.filter(([k])=>!open(k));
