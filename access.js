@@ -4,7 +4,7 @@ export const FREE=['rocket-lab','firefly','vast','relativity','jetzero'];
 // Internships are for paid members only. 'trialing' is only people who joined back when there was a free trial.
 export const INTERNSHIP_STATUS=['active'];
 // Menu: a small lock next to Internships (theme.css draws it), one Membership tab, which members see as My account. Sign in goes away once signed in.
-if(typeof document!=='undefined')queueMicrotask(()=>account().then(a=>{document.documentElement.classList.toggle('nolist',!INTERNSHIP_STATUS.includes(a.status));if(a.signedIn)document.querySelectorAll('.topright a[href*="login.html"]').forEach(e=>e.remove());if(['active','trialing'].includes(a.status))document.querySelectorAll('.topright .mem').forEach(e=>e.textContent='My account')}));
+if(typeof document!=='undefined')queueMicrotask(()=>account().then(a=>{document.documentElement.classList.toggle('nolist',!INTERNSHIP_STATUS.includes(a.status));if(a.signedIn)document.querySelectorAll('.topright a[href*="login.html"]').forEach(e=>e.remove());if(['active','trialing'].includes(a.status)){document.querySelectorAll('.topright .mem').forEach(e=>e.textContent='My account');const p=document.querySelector('#start.veil>p');if(p)p.textContent='Every company is open to you.'}}));
 let asked;
 // {signedIn, status, trialEnd}. Status is '' for a free account.
 export const account=()=>asked??=(async()=>{
