@@ -12,7 +12,7 @@ const priceId = Deno.env.get("STRIPE_PRICE_ID")!;
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
 const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const siteUrl = "https://GuptaAishani.github.io/Specly";
+const siteUrl = "https://guppyfishaero.com";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
