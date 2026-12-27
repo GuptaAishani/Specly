@@ -1,0 +1,20 @@
+.tours-page{background:#fff}.tour-main{max-width:none;padding:0;margin:0}
+#world{position:relative;height:calc(100svh - 74px);min-height:460px;background:#1a2140;overflow:hidden;touch-action:none;user-select:none}
+#scene{width:100%;height:100%;display:block;cursor:grab}#scene:active{cursor:grabbing}
+.veil{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;padding:24px;background:linear-gradient(#10142b99,#10142b22 60%,#10142b88);transition:opacity .5s}.veil.off{opacity:0;pointer-events:none}
+.veil h1{color:#fff;font:800 clamp(30px,6vw,64px)/1.02 var(--caps);letter-spacing:-.02em;text-transform:uppercase}.veil h1 em{font:italic 400 1.45em/1 var(--serif);color:var(--hi);text-transform:none;letter-spacing:-.01em}.veil p{color:#fff;font-size:20px}.veil small{color:#ffffffcc;font-size:15px}
+#hud{position:absolute;inset:0;pointer-events:none}#hud>*{pointer-events:auto}.hudtop{position:absolute;left:16px;right:16px;top:14px;display:flex;gap:10px;align-items:center;pointer-events:none}.hudtop>*{pointer-events:auto}
+.hbtn{background:#141414;color:#fff;border:0;min-height:44px;min-width:44px;padding:0 16px;font:600 16px var(--font)}.hbtn:hover{background:var(--hi);color:#141414}
+.jump{display:flex;align-items:center;background:#141414;color:#fff;padding-left:14px;font-weight:600}.jump select{background:transparent;color:var(--hi);border:0;min-height:44px;font:600 16px var(--font);max-width:46vw;width:auto}.jump option{color:#141414;background:#fff}
+.stampcount{margin-left:auto;background:var(--hi);color:#141414;font:800 14px var(--caps);padding:12px 14px}
+.tourcard{position:absolute;left:16px;bottom:16px;width:min(410px,calc(100% - 32px));background:#fff;color:#141414;padding:18px 20px 20px;border-top:8px solid var(--hi)}.tourcard:empty{display:none}
+.tourcard h2{font:italic 400 38px/1 var(--serif);margin:0 0 4px}.tourcard h3{font:800 14px var(--caps);margin:0 0 8px;text-transform:uppercase}.tourcard p{font-size:16px;color:#3b3b36;line-height:1.45}.tourcard .where{font-weight:600;color:#141414;margin-bottom:8px}.tourcard ul{margin:6px 0 0;padding-left:20px;font-size:16px;line-height:1.4}.tourcard li{margin:5px 0}.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.pads{position:absolute;right:16px;bottom:16px;display:flex;gap:8px}.pads .hbtn{width:54px;height:54px;font-size:24px;padding:0}
+#film{position:absolute;background:#000;box-shadow:0 0 0 6px #141414}#film iframe{width:100%;height:100%;border:0;display:block}#film a{position:absolute;left:0;top:100%;margin-top:6px;background:#141414;color:#fff;font-size:14px;padding:7px 11px}
+#fade{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#list{max-width:1180px;margin:0 auto;padding:64px 24px 20px}.listhead{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:end;margin-bottom:24px}.listhead h2{font:italic 400 clamp(44px,6vw,72px)/.95 var(--serif)}
+.group{border-top:4px solid #141414;padding:18px 0 30px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:24px}.group>h3{font:800 17px/1.2 var(--caps)}.place{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;padding:14px 0;border-bottom:1px solid #cfcfc6}.place:first-child{padding-top:0}.place strong{font-size:19px}.place span{color:#55554f}.place .vids{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px}.place button{align-self:start;grid-row:1/3;grid-column:2}
+.missing{background:var(--hi);color:#141414;padding:18px 20px;margin:8px 0 30px}.tour-main footer{max-width:1180px;margin:0 auto;padding:20px 24px 40px}
+@media(max-width:760px){#world{height:calc(100svh - 66px)}.listhead,.group{grid-template-columns:1fr;gap:10px}.tourcard{bottom:84px;padding:14px 16px 16px}.tourcard h2{font-size:30px}.stampcount{font-size:12px;padding:14px 10px}.hudtop{left:10px;right:10px;gap:6px}.tourcard.short ul,.tourcard.short h3{display:none}}
+
+[hidden]{display:none!important}.inside .tourcard{left:auto;right:16px}.inside .pads{right:auto;left:16px}@media(max-width:760px){.inside .pads{left:auto;right:16px}}

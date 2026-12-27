@@ -169,7 +169,7 @@ async function fetchProjects(){
 
 function header(){
   const email=globalThis.SPECLY_USER_EMAIL||'';
-  return `<header class="topbar"><button class="brand" data-home>specly<small>Engineering for your portfolio</small></button><div class="topright"><span class="storage">${email?`Signed in · ${esc(email)}`:'Member studio · local saves'}</span><a class="button small" href="./commerce.html">Account & billing</a></div></header>`
+  return `<header class="topbar"><button class="brand" data-home>specly<small>Engineering for your portfolio</small></button><div class="topright"><span class="storage">${email?`Signed in · ${esc(email)}`:'Member studio · local saves'}</span><a class="navlink" href="./tours.html">Tours</a><a class="button small" href="./commerce.html">Account & billing</a></div></header>`
 }
 
 
