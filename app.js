@@ -1,7 +1,8 @@
 import {projectTabs} from './site.js';
-import { families, materials, evaluateMission, missionDiagram, missionChart, fmt } from './member-engine.js';
+import { families, materials, evaluateMission, missionChart, fmt } from './member-engine.js';
 
-import {paint,thumb,solutionHTML,openStep,saveFile,modes,solve} from './solution-view.js';
+import {kinds} from './kinds.js';
+import {paint,thumb,solutionHTML,openStep,saveFile,modesOf,solve} from './solution-view.js';
 import {guides,method} from './guides-data.js';
 import './access.js';
 const app=document.querySelector('#app');
@@ -10,12 +11,13 @@ let tab='brief',mode='part',selectedType='all';
 const supabase=globalThis.SPECLY_SUPABASE;
 const userId=globalThis.SPECLY_USER_ID;
 const STORAGE_KEY=`specly-member-work-v1:${userId}`;
-let projects=[];
+let projects=[],retired=[];const find=id=>projects.find(p=>p.id===id)||retired.find(p=>p.id===id);
+const cats=[['structure','Structures'],['propulsion','Propulsion'],['fluids','Fluids'],['integration','Integration'],['isolation','Vibration'],['thermal','Cooling']],levels=['beginner','intermediate','advanced'],rank=p=>cats.findIndex(c=>c[0]===p.type)*10+levels.indexOf(p.level);
 let active=null;
 let design={};
 let tested=false;
 let notes='';
-let selectedDifficulty='beginner';
+let selectedDifficulty='all';
 let progressCache={};
 let autoSaveTimer=null;
 
@@ -124,7 +126,7 @@ function queueAutoSave(){
 }
 
 async function deleteProjectProgress(id){
-  const project=projects.find(p=>p.id===id);
+  const project=find(id);
   const name=project?.title||id;
   const ok=window.confirm(`Remove "${name}" from My Projects?\n\nThis deletes your saved design and notes, but the project will stay in the project library.`);
   if(!ok)return;
@@ -170,7 +172,12 @@ function showTestPopup(result){
 async function fetchProjects(){
   const { data, error } = await supabase.functions.invoke('member-projects');
   if(error) throw error;
-  projects=data?.projects||[];
+  const first=data?.projects||[];projects=[];retired=[];
+  if(!first.length)return;
+  // The server has just said this is a member. Older projects stay reachable for anyone who already started them.
+  const lib=await import('./library.js');
+  projects=[...lib.projects,...first.filter(p=>lib.keep.includes(p.id))].sort((a,b)=>rank(a)-rank(b));
+  retired=first.filter(p=>!lib.keep.includes(p.id));
 }
 
 function header(){
@@ -203,7 +210,7 @@ function updatedLabel(value){
 
 function myProjectsBar(){
   const entries=Object.entries(progressCache)
-    .map(([id,state])=>({project:projects.find(p=>p.id===id),state}))
+    .map(([id,state])=>({project:find(id),state}))
     .filter(x=>x.project)
     .sort((a,b)=>new Date(b.state.updatedAt||0)-new Date(a.state.updatedAt||0));
 
@@ -249,21 +256,23 @@ function myProjectsBar(){
 }
 
 function catalog(){
-  const visible=projects.filter(p=>p.level===selectedDifficulty&&(selectedType==='all'||p.type===selectedType));
-  const difficultyName=difficultyLabels[selectedDifficulty];
-  return `<main id="main" class="sample-main">${projectTabs('practice')}<section class="intro"><div><h1>Your 45 projects</h1><p>Read the brief, design the part in 3D, and test it with real FEA, heat and vibration simulations. Then compare your answer to a full worked solution with CAD files and a drawing.</p></div></section>${myProjectsBar()}<section class="library-filter" aria-labelledby="difficulty-heading"><div><p class="eyebrow" id="difficulty-heading">Project library</p><h2>${difficultyName} projects</h2><p>Showing ${visible.length} of ${projects.length} member projects.</p></div><div class="difficulty-select"><label for="type-filter">Type</label><select id="type-filter" data-type>${[["all","All types"],["structure","Structures"],["isolation","Vibration"],["thermal","Cooling"]].map(([k,l])=>`<option value="${k}" ${selectedType===k?"selected":""}>${l}</option>`).join("")}</select></div><div class="difficulty-select"><label for="difficulty-filter">Difficulty</label><select id="difficulty-filter" data-difficulty><option value="beginner" ${selectedDifficulty==='beginner'?'selected':''}>Easy</option><option value="intermediate" ${selectedDifficulty==='intermediate'?'selected':''}>Medium</option><option value="advanced" ${selectedDifficulty==='advanced'?'selected':''}>Hard</option></select></div></section><div class="sectionbar"><strong>${difficultyName}</strong><span class="count">${visible.length} projects</span></div><div class="cards">${visible.map(p=>`<article class="missioncard" style="--accent:${families[p.type].color}"><div class="cardtop"><span>${families[p.type].name}</span><span>${p.id}</span></div><div class="diagram sample-card-diagram cadthumb" data-thumb="${p.id}"></div><div class="cardbody"><span class="industry-chip">${esc(p.industry)}</span><h3>${esc(p.title)}</h3><p>${esc(p.description)}</p></div><div class="cardfoot"><span>${difficultyLabels[p.level]}</span><button class="circlebutton" data-project="${p.id}">Open project</button></div></article>`).join('')}</div><footer><span>guppyfish · Your work. Your decisions.</span><span><a href="./terms.html">Terms</a> · <a href="./privacy.html">Privacy</a> · <a href="./refund.html">Refunds</a> · <a href="./faq.html">FAQ</a> · <a href="./contact.html">Contact</a></span></footer></main>`;
+  const visible=projects.filter(p=>(selectedDifficulty==='all'||p.level===selectedDifficulty)&&(selectedType==='all'||p.type===selectedType));
+  const opt=(v,l,on)=>`<option value="${v}" ${on?'selected':''}>${l}</option>`,card=p=>`<article class="missioncard" style="--accent:${families[p.type].color}"><div class="cardtop"><span>${families[p.type].name}</span><span>${p.id}</span></div><div class="diagram sample-card-diagram cadthumb" data-thumb="${p.id}"></div><div class="cardbody"><span class="industry-chip">${esc(p.industry)}</span><h3>${esc(p.title)}</h3><p>${esc(p.description)}</p></div><div class="cardfoot"><span>${difficultyLabels[p.level]}</span><button class="circlebutton" data-project="${p.id}">Open project</button></div></article>`;
+  const groups=cats.map(([k,l])=>[l,visible.filter(p=>p.type===k)]).filter(g=>g[1].length);
+  return `<main id="main" class="sample-main">${projectTabs('practice')}<section class="intro"><div><h1>Your 45 projects</h1><p>Read the brief, design the part in 3D, and test it with a real simulation. Then compare your answer to a full worked solution with CAD files and a drawing.</p></div></section>${myProjectsBar()}<section class="library-filter" aria-labelledby="library-heading"><div><h2 id="library-heading">${selectedType==='all'?'Project library':cats.find(c=>c[0]===selectedType)[1]}</h2><p>Showing ${visible.length} of ${projects.length} projects.</p></div><div class="difficulty-select"><label for="type-filter">Type</label><select id="type-filter" data-type>${opt('all','All types',selectedType==='all')}${cats.map(([k,l])=>opt(k,l,selectedType===k)).join('')}</select></div><div class="difficulty-select"><label for="difficulty-filter">Difficulty</label><select id="difficulty-filter" data-difficulty>${opt('all','All levels',selectedDifficulty==='all')}${levels.map(l=>opt(l,difficultyLabels[l],selectedDifficulty===l)).join('')}</select></div></section>${groups.map(([l,g])=>`<div class="sectionbar"><strong>${l}</strong><span class="count">${g.length} project${g.length>1?'s':''}</span></div><div class="cards">${g.map(card).join('')}</div>`).join('')}<footer><span>guppyfish · Your work. Your decisions.</span><span><a href="./terms.html">Terms</a> · <a href="./privacy.html">Privacy</a> · <a href="./refund.html">Refunds</a> · <a href="./faq.html">FAQ</a> · <a href="./contact.html">Contact</a></span></footer></main>`;
 }
 
 function metrics(result){
+  if(result.read)return result.read;
   const m=result.metrics;
   if(active.type==='structure') return [['Tip deflection',m.deflection,'mm'],['Support mass',m.mass,'g'],['Safety factor',m.safety,'']];
   if(active.type==='isolation') return [['Natural frequency',m.fn,'Hz'],['Motion transmission',m.T,'×'],['Static sag',m.sag,'mm']];
   return [['Source temperature',m.temp,'°C'],['Plate mass',m.mass,'g'],['Thermal resistance',m.R,'K/W']];
 }
 
-const bars=r=>`<div class="margins">${r.checks.map(c=>{const u=c.minimum?c.limit/c.value:c.value/c.limit;return`<div class="${c.pass?'in':'over'}"><span>${esc(c.label)}</span><i><b style="width:${Math.min(100,u*100/1.25).toFixed(1)}%"></b></i><small>${fmt(c.value,2)} of ${fmt(c.limit,2)} ${c.unit}</small></div>`}).join('')}</div>`;
+const bars=r=>`<div class="margins">${r.checks.map(c=>{const u=c.minimum?(c.value>0?c.limit/c.value:9):c.value/c.limit;return`<div class="${c.pass?'in':'over'}"><span>${esc(c.label)}</span><i><b style="width:${Math.min(100,u*100/1.25).toFixed(1)}%"></b></i><small>${fmt(c.value,2)} of ${fmt(c.limit,2)} ${c.unit}</small></div>`}).join('')}</div>`;
 function readoutHTML(){const r=evaluateMission(active.mission,design);return `<div class="readouts">${metrics(r).map(([l,v,u])=>`<div class="readout"><span>${l}</span><strong>${fmt(v)} <small>${u}</small></strong></div>`).join('')}</div>${bars(r)}`}
-function visual(){return `<div class="viewport"><div class="viewtoolbar modes">${modes[active.type].map(([k,l])=>`<button type="button" data-mode="${k}" aria-pressed="${mode===k}">${l}</button>`).join('')}</div><div class="cadbox" id="designbox"></div><div id="live">${readoutHTML()}</div></div><section class="panel sample-response"><h3>How it responds</h3><div id="livechart">${missionChart(active.mission,design,evaluateMission(active.mission,design))}</div></section>`}
+function visual(){return `<div class="viewport"><div class="viewtoolbar modes">${modesOf(active).map(([k,l])=>`<button type="button" data-mode="${k}" aria-pressed="${mode===k}">${l}</button>`).join('')}</div><div class="cadbox" id="designbox"></div><div id="live">${readoutHTML()}</div></div><section class="panel sample-response"><h3>How it responds</h3><div id="livechart">${missionChart(active.mission,design,evaluateMission(active.mission,design))}</div></section>`}
 let later;function refreshVisual(){document.querySelector('#live').innerHTML=readoutHTML();document.querySelector('#livechart').innerHTML=missionChart(active.mission,design,evaluateMission(active.mission,design));clearTimeout(later);later=setTimeout(()=>paint(document.querySelector('#designbox'),active,design,mode),mode==='part'?16:140)}
 function results(){
   if(!tested)return '<p>Change the design, then press Test my design.</p>';
@@ -273,8 +282,8 @@ function results(){
 }
 
 function controls(){
-  const params=families[active.type].params;
-  const materialSelect=active.type==='isolation'?'':`<div class="field"><label for="material">Material</label><select id="material" data-material>${Object.entries(materials).map(([k,v])=>`<option value="${k}" ${design.material===k?'selected':''}>${v.name}</option>`).join('')}</select></div>`;
+  const K=kinds[active.mission.type],q=active.mission.requirements,params=K?K.params(q):families[active.type].params,allowed=q.mats||Object.keys(materials);
+  const materialSelect=(K?!K.mats:active.type==='isolation')?'':`<div class="field"><label for="material">Material</label><select id="material" data-material>${Object.entries(materials).filter(([k])=>allowed.includes(k)).map(([k,v])=>`<option value="${k}" ${design.material===k?'selected':''}>${v.name}</option>`).join('')}</select></div>`;
   return `${params.map(([key,label,min,max,step,unit])=>`<div class="field"><label for="member-${key}">${label}<span><output id="value-${key}">${design[key]}</output> ${unit}</span></label><input class="sample-slider" id="member-${key}" type="range" data-param="${key}" min="${min}" max="${max}" step="${step}" value="${design[key]}"><small>${min}–${max} ${unit}</small></div>`).join('')}${materialSelect}`;
 }
 
@@ -289,7 +298,8 @@ function rfpSection(){
 }
 
 function portfolioSummary(result){
-  const m=result.metrics;
+  const m=result.metrics,K=kinds[active.mission.type];
+  if(K)return K.sum(active.mission.requirements,design,m);
   if(active.type==='structure'){
     const mat=materials[design.material]?.name||design.material;
     return `Analytically designed a ${mat} ${active.title.toLowerCase()} for a ${active.industry.toLowerCase()} application, carrying ${fmt(active.mission.requirements.force,2)} N over ${fmt(design.length,1)} mm while limiting modeled tip deflection to ${fmt(m.deflection,2)} mm at ${fmt(m.mass,1)} g and maintaining a ${fmt(m.safety,2)} yield safety factor.`;
@@ -310,7 +320,7 @@ function portfolioPanel(){
 
 const tabs=[['brief','Brief'],['design','Design and test'],['guide','Guide'],['solution','Solution'],['report','Report']];
 function designTab(){return `<section class="design-stage"><div class="workgrid"><section class="panel controls"><h3>Your design</h3>${controls()}<div class="field"><label for="project-notes">Engineering notes</label><textarea id="project-notes" rows="5" placeholder="What did you change, and why?">${esc(notes)}</textarea></div><div class="actions"><button class="button primary" data-test>Test my design</button><button class="button ghost" data-save>Save</button></div><p class="note">Saved to your account as you go. Stuck? Open the Guide tab.</p></section><div id="member-visual">${visual()}</div></div></section><section class="panel" id="member-results" aria-live="polite">${results()}</section><details class="panel"><summary>What this model leaves out</summary><p>${esc(active.assumptions)}</p></details>`}
-function guideTab(){const g=guides[active.id]||{};return `<section class="guide"><h2>Work it out yourself</h2><p>Five questions, in the order an engineer would ask them. Try each one in the design tab before you move on.</p><ol class="hints">${method[active.type].map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${g.w?`<div class="watch"><h3>Watch out on this one</h3><p>${esc(g.w)}</p></div>`:''}${g.q?`<details class="panel interview"><summary>They might ask you: “${esc(g.q)}”</summary><p>${esc(g.a)}</p></details>`:''}<div class="actions"><button class="button primary" type="button" data-tab="design">Go to my design</button><button class="button ghost" type="button" data-tab="solution">Check the solution</button></div></section>`}
+function guideTab(){const g=guides[active.id]||active.guide||{},K=kinds[active.mission.type],ask=K?active.mission.requirements.method||K.text.method:method[active.type];return `<section class="guide"><h2>Work it out yourself</h2><p>Five questions, in the order an engineer would ask them. Try each one in the design tab before you move on.</p><ol class="hints">${ask.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${g.w?`<div class="watch"><h3>Watch out on this one</h3><p>${esc(g.w)}</p></div>`:''}${g.q?`<details class="panel interview"><summary>They might ask you: “${esc(g.q)}”</summary><p>${esc(g.a)}</p></details>`:''}<div class="actions"><button class="button primary" type="button" data-tab="design">Go to my design</button><button class="button ghost" type="button" data-tab="solution">Check the solution</button></div></section>`}
 function solutionTab(){return solutionHTML(active)}
 function reportTab(){return `${portfolioPanel()}<section class="panel"><h2>Export your report</h2><p>One file with the brief, your numbers, your notes and your test plan.</p><button class="button" data-export>Download report</button></section>`}
 function workspace(){const body={brief:rfpSection,design:designTab,guide:guideTab,solution:solutionTab,report:reportTab}[tab]();
@@ -320,9 +330,9 @@ function workspace(){const body={brief:rfpSection,design:designTab,guide:guideTa
 function render(){app.innerHTML=header()+(active?workspace():catalog());
   if(active&&tab==='design')paint(document.querySelector('#designbox'),active,design,mode);
   if(active&&document.querySelector('.solution'))openStep(active,0);
-  if(!active){const L=[...document.querySelectorAll('[data-thumb]')];(function next(){const e=L.shift();if(!e||!e.isConnected)return;const u=thumb(projects.find(p=>p.id===e.dataset.thumb));e.innerHTML=u?`<img alt="" src="${u}">`:missionDiagram(projects.find(p=>p.id===e.dataset.thumb).type,{});setTimeout(next,0)})()}}
+  if(!active){const L=[...document.querySelectorAll('[data-thumb]')].filter(e=>find(e.dataset.thumb));(function next(){const e=L.shift();if(!e||!e.isConnected)return;const u=thumb(find(e.dataset.thumb));e.innerHTML=u?`<img alt="" src="${u}">`:'';setTimeout(next,0)})()}}
 function openProject(id){
-  active=projects.find(p=>p.id===id);
+  active=find(id);
   if(!active)return;
   const state=progressCache[id]||saved()[id];
   design=state?.design?{...active.design,...state.design}:{...active.design};
@@ -351,7 +361,7 @@ function exportReport(){
     `## Numerical success criteria`,
     ...active.goals.map(g=>`- ${g.label}: ${g.comparator} ${fmt(g.value,3)} ${g.unit} — ${g.why}`),'',
     `## Required work products`,...active.deliverables.map(x=>`- ${x}`),'',
-    `## Final design`,...Object.entries(design).map(([k,v])=>`- ${k}: ${v}`),'',
+    `## Final design`,...Object.entries(design).map(([k,v])=>{const x=kinds[active.mission.type]?.params(active.mission.requirements).find(p=>p[0]===k);return x?`- ${x[1]}: ${v} ${x[5]}`:k==='material'?`- Material: ${materials[v]?.name||v}`:`- ${k}: ${v}`}),'',
     `## Analytical compliance`,...r.checks.map(c=>`- ${c.label}: ${fmt(c.value,3)} ${c.unit} — ${c.pass?'PASS':'REVISE'} (requirement ${c.minimum?'≥':'≤'} ${fmt(c.limit,3)} ${c.unit})`),'',
     `**Overall:** ${r.pass?'Modeled requirements met':'Revision required'}`,'',
     `## Engineering notes`,notes||'No notes entered.','',

@@ -1,9 +1,11 @@
+import {kinds,answer,simulateKind} from './kinds.js';
+import {answers} from './answers.js';
 // Works out a full solution for any brief: picks a design, simulates it, and writes the steps with the real numbers.
 import {evaluateMission,materials,fmt} from './member-engine.js';
 import {solveBeam,solvePlate,solveMount} from './fem.js';
 const G=9.80665,TT=(r,z)=>Math.sqrt((1+(2*z*r)**2)/((1-r*r)**2+(2*z*r)**2));
 export const PAD=40; // mm, assumed size of the chip that makes the heat
-export const simulate=(m,d,o={})=>{const q=m.requirements;
+export const simulate=(m,d,o={})=>{const q=m.requirements;if(kinds[m.type])return simulateKind(m,d);
   if(m.type==='structure'){const a=materials[d.material];const n=o.shape?.n||1;return solveBeam({L:d.length/1e3,b:d.width/n/1e3,t:d.thickness/1e3,E:a.E,nu:d.material==='steel'?.29:d.material==='titanium'?.34:.33,F:q.force/n,mesh:o.fast?[18,6,1]:[36,8,2]})}
   if(m.type==='thermal'){const a=materials[d.material];return solvePlate({L:d.length/1e3,b:d.width/1e3,t:d.thickness/1e3,k:a.k,h:q.h,q:q.power,Ta:q.ambient,patch:(o.pad||PAD)/1e3})}
   return solveMount({m:q.payload,k:d.stiffness,z:d.damping,f:q.frequency})};
@@ -13,7 +15,8 @@ function pickMount(m){const q=m.requirements;for(const z of range(.03,.6,.01).re
   for(const z of range(.03,.6,.01).reverse()){const ok=range(200,6000,50).filter(k=>evaluateMission(m,{stiffness:k,damping:z}).pass);if(ok.length)return{stiffness:ok[ok.length>>1],damping:z}}return null}
 function pickPlate(m,mat){const q=m.requirements;let best=null;const a=materials[mat],L=Math.min(260,Math.floor(q.maxLength/5)*5);for(const length of range(60,L,10).concat(L))for(const width of range(60,220,10))for(const thickness of range(1,8,.5)){const d={length,width,thickness,material:mat},r=evaluateMission(m,d);if(!r.pass||r.metrics.temp>q.maxTemp-2||r.metrics.mass>q.maxMass*.97)continue;const A=length*width/1e6,spread=q.power*Math.log(Math.sqrt(A/Math.PI)/(PAD/1e3/Math.sqrt(Math.PI)))/(2*Math.PI*a.k*thickness/1e3),score=r.metrics.temp+Math.max(0,spread)+r.metrics.mass*.012;if(!best||score<best.score)best={d,r,score}}return best}
 const eq=(a,b,c)=>`<div class="eq"><span>${a}</span><span>${b}</span><strong>${c}</strong></div>`;
-export function solution(m,sh=null){
+export function solution(m,sh=null,id=''){
+  if(kinds[m.type])return answer(m,answers[id]);
   const q=m.requirements,say=sh?` ${sh.say}`:'',n=sh?.n||1,N=sh?.at?.length||4,soft=sh?.part||'spring',each=`${N===1?'one':['','one','two','three','four','five','six','seven','eight'][N]} ${soft}${N===1?'':'s'}`,side=sh&&sh.pose!=='out'&&m.type==='structure';
   if(m.type==='structure'){
     const all=Object.keys(materials).map(k=>({k,...(pickStructure(m,k)||{})})),win=all.filter(x=>x.d).sort((a,b)=>a.r.metrics.mass-b.r.metrics.mass)[0],d=win.d,M=win.r.metrics,a=materials[d.material],sim=simulate(m,d,{shape:sh}),I=d.width*d.thickness**3/12,need=q.force*q.minReach**3*1e-9/(3*a.E*q.maxDeflection*1e-3)*1e12,tip=sim.tip*1e3,up=evaluateMission({...m,requirements:{...q,force:q.force*1.2}},d),Mo=q.force*d.length/1e3,kj=5000,joint=Mo/kj*d.length;

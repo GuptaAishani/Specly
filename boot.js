@@ -32,7 +32,7 @@ try {
     globalThis.SPECLY_USER_ID = session.user.id;
     globalThis.SPECLY_USER_EMAIL = session.user.email || "";
     globalThis.SPECLY_SUPABASE = supabase;
-    await import('./app.js');
+    await import('./app.js?v=1227x');
   } else {
     globalThis.SPECLY_USER_ID = session.user.id;
     await import('./explore.js');

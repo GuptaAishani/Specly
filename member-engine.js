@@ -1,6 +1,7 @@
+import {kinds,assess,chart} from './kinds.js';
 export const families = {
   structure: {
-    name: 'Structural supports',
+    name: 'Structures',
     color: '#7a1a31',
     params: [
       ['length','Reach',80,220,5,'mm'],
@@ -9,7 +10,7 @@ export const families = {
     ],
   },
   isolation: {
-    name: 'Vibration isolation',
+    name: 'Vibration',
     color: '#3a0a17',
     params: [
       ['stiffness','Total spring stiffness',200,6000,50,'N/m'],
@@ -17,7 +18,7 @@ export const families = {
     ],
   },
   thermal: {
-    name: 'Passive cooling',
+    name: 'Cooling',
     color: '#a63f4c',
     params: [
       ['length','Plate length',60,260,5,'mm'],
@@ -26,6 +27,8 @@ export const families = {
     ],
   },
 };
+
+Object.assign(families,{propulsion:{name:'Propulsion',color:'#a32036',params:[]},fluids:{name:'Fluids',color:'#7d3b2c',params:[]},integration:{name:'Integration',color:'#5b2030',params:[]}});
 
 export const materials = {
   aluminum: { name:'6061-T6 aluminum', E:69e9, yield:276e6, rho:2700, k:167 },
@@ -48,6 +51,7 @@ function validateDesign(type,p){
 }
 
 export function evaluateMission(m,p){
+  if(kinds[m.type]){for(const [k,,a,b] of kinds[m.type].params(m.requirements))if(!Number.isFinite(p[k])||p[k]<a||p[k]>b)throw Error(`Invalid ${k}`);return assess(m,p)}
   validateDesign(m.type,p);
   const q=m.requirements;
   let metrics,checks,curve,advice;
@@ -98,6 +102,7 @@ export function missionDiagram(type,p){
 }
 
 export function missionChart(mission,design,result){
+  if(kinds[mission.type])return chart(mission,design,result,'#7a1a31');
   const t=mission.type,curve=result.curve,xmax=Math.max(...curve.map(a=>a[0])),ymax=Math.max(...curve.map(a=>a[1]))*1.12,ymin=t==='thermal'?Math.max(0,mission.requirements.ambient-5):0;
   const X=x=>48+x/xmax*380,Y=y=>190-(y-ymin)/(ymax-ymin)*158;
   let labels='';
