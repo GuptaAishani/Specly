@@ -136,7 +136,7 @@ export function flight(root){
     const tg=ss(.335,.36,p)*(1-ss(.585,.605,p));for(const g of tags){const m=g.p.mesh.position,[X,Y]=scr(m.x+(tall?.45:.62),m.y,m.z),o=tg*(1-ss(H*.27,H*.4,Math.abs(Y-H*(tall?.42:.52))));g.e.style.transform=`translate(${Math.min(X,W-(tall?218:0)).toFixed(1)}px,${Y.toFixed(1)}px)`;g.e.style.opacity=o;g.e.style.visibility=o<.02?'hidden':'visible'}
     const wo=ss(.94,.97,p);for(const w of worlds){const s=solar.scale.x;v.copy(w.b.pos).sub(bodies.earth.pos);if(tall)v.set(v.z?0+v.y:v.y,-v.x,v.z);const bx=C.x+(tall?0:v.x*s),by=C.y+(tall?v.y*s:0),bz=v.z*s,rr=w.b.r*s;const q=tall?scr(bx+rr+(w.e.dataset.world==='saturn'?.75*s:0),by,bz):scr(bx,by-rr*1.15-(w.e.dataset.world==='saturn'?.95*s:0),bz);w.e.style.transform=tall?`translate(${(q[0]+12).toFixed(1)}px,${q[1].toFixed(1)}px) translateY(-50%)`:`translate(${q[0].toFixed(1)}px,${(q[1]+8).toFixed(1)}px) translateX(-50%)`;w.e.style.opacity=wo;w.e.style.visibility=wo<.02?'hidden':'visible'}
   }
-  size();p=to;
+  size();p=to;frame(performance.now());
   let prev=0,slow=0;const loop=now=>{/* drop detail once or twice if this device is struggling */const dt=now-prev;prev=now;if(seen&&dt<400){slow=slow*.96+dt*.04;if(slow>30&&q<2){q++;slow=0;ren.setPixelRatio(q===1?1.1:.8);ren.setSize(W,H,false)}}const mv=Math.abs(to-p)>.00002;if(seen){p=mv?p+(to-p)*.11:to;if(!still||dirty){frame(now);dirty=false}}requestAnimationFrame(loop)};requestAnimationFrame(loop);
   globalThis.__flight={set:x=>{p=to=x;frame(performance.now())}};
 }
