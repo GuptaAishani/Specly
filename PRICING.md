@@ -3,7 +3,7 @@
 The site already shows the deal. Checkout stays closed, with nothing charged, until steps 1 to 4 are done.
 
 1. **Stripe, Product catalog:** open the guppyfish (Specly) product and add a price: USD 49.99, recurring, monthly. Copy its ID (starts with `price_`).
-2. **Stripe, Coupons:** create a coupon with a **fixed amount: $30.00 USD off**, duration **Forever**. Under it add the customer-facing code `GUPPY60`. 49.99 minus 30.00 is exactly 19.99.
+2. **Stripe, Coupons:** create a coupon with a **fixed amount: $30.00 USD off**, duration **Forever**. Then turn on **customer-facing coupon codes** and add the code `GUPPY60`. Naming the coupon GUPPY60 is not enough: without the code, checkout says "This promotion code is invalid". 49.99 minus 30.00 is exactly 19.99.
    Do not use a 60% coupon: Stripe would round it to 20.00. 30.00 off 49.99 is 60%.
    "Forever" means each member keeps 19.99 every month. "Once" would jump them to 49.99 in month two.
 3. **Supabase, Edge Functions, create-checkout:** replace the code with `supabase/functions/create-checkout/index.ts` from this repo and deploy. This also ends the 3-day trial for new members. Until you deploy it, Stripe still gives new members 3 free days.
