@@ -1,16 +1,19 @@
 import * as T from './vendor/three.module.min.js';
 import {places,kinds,lookFor} from './tours-data.js';
+import {FREE,canWalk,isMember} from './access.js';
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const yt=id=>`https://www.youtube.com/watch?v=${id}`;
 // Videos can only play inside the page on a normal website, so a preview opens YouTube instead.
 const canEmbed=/github\.io$|specly/.test(location.hostname)||location.search.includes('embed');
+let member=false;isMember().then(m=>{member=m;if(m)document.body.classList.add('is-member')});
+const tag=p=>FREE.includes(p.id)?'<b class="freetag">Free</b>':'<b class="studiotag">Studio</b>';
 let seen=[];try{seen=JSON.parse(localStorage.getItem('specly-tour-stamps')||'[]')}catch{}
 const stamp=id=>{if(!seen.includes(id)){seen.push(id);try{localStorage.setItem('specly-tour-stamps',JSON.stringify(seen))}catch{}}count()};
 const count=()=>$('#stamps').textContent=`${seen.length} of ${places.length} visited`;
 
 /* ---------- the list under the street ---------- */
-$('#groups').innerHTML=Object.entries(kinds).map(([k,label])=>`<div class="group"><h3>${label}</h3><div>${places.filter(p=>p.kind===k).map(p=>`<div class="place"><strong>${esc(p.name)}</strong><span>${esc(p.what)}, ${esc(p.where)}</span><div class="acts"><button class="button small" data-visit="${p.id}">Walk in</button><a class="button small" href="./company.html?c=${p.id}#projects">Explore projects</a></div><div class="vids">${p.videos.map(([id,t])=>`<a href="${yt(id)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}${p.link?`<a href="${p.link[0]}" target="_blank" rel="noopener">${esc(p.link[1])}</a>`:''}</div></div>`).join('')}</div></div>`).join('');
-$('#jump').innerHTML='<option value="">Pick a company</option>'+Object.entries(kinds).map(([k,l])=>`<optgroup label="${l}">${places.filter(p=>p.kind===k).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</optgroup>`).join('');
+$('#groups').innerHTML=Object.entries(kinds).map(([k,label])=>`<div class="group"><h3>${label}</h3><div>${places.filter(p=>p.kind===k).map(p=>`<div class="place"><strong>${esc(p.name)} ${tag(p)}</strong><span>${esc(p.what)}, ${esc(p.where)}</span><div class="acts"><button class="button small" data-visit="${p.id}">Walk in</button><a class="button small" href="./company.html?c=${p.id}#projects">Explore projects</a></div><div class="vids">${p.videos.map(([id,t])=>`<a href="${yt(id)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}${p.link?`<a href="${p.link[0]}" target="_blank" rel="noopener">${esc(p.link[1])}</a>`:''}</div></div>`).join('')}</div></div>`).join('');
+$('#jump').innerHTML='<option value="">Pick a company</option>'+Object.entries(kinds).map(([k,l])=>`<optgroup label="${l}">${places.filter(p=>p.kind===k).map(p=>`<option value="${p.id}">${esc(p.name)}${FREE.includes(p.id)?" (free)":""}</option>`).join('')}</optgroup>`).join('');
 
 /* ---------- 3D setup ---------- */
 const canvas=$('#scene'),world=$('#world'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -59,7 +62,7 @@ const doors=[],spots={},spinners=[],bobbers=[],hit=[];
 const track=o=>o.traverse(c=>{if(c.userData.spin)spinners.push(c);if(c.userData.bob)bobbers.push(c)});
 const tones=[0xd8d4ca,0x3b3f49,0xb5563a,0xe8e6df,0x52607a,0xc9b458];
 const winMat=[0,1].map(k=>{const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.fillStyle=k?'#23262e':'#1d2129';x.fillRect(0,0,256,128);for(let i=0;i<8;i++)for(let j=0;j<4;j++){x.fillStyle=(i*7+j*13+k*5)%5<3?`rgba(255,${205+(i*j*7)%35},${130+(i*11)%50},1)`:'#39404d';x.fillRect(i*32+3,j*32+4,26,24)}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;return t});
-places.forEach((p,i)=>{const side=i%2?1:-1,z=-Math.floor(i/2)*GAP-14,g=new T.Group(),tone=mat(tones[(i*5+(i>>2))%tones.length]),h={rocket:14,nasa:20,aircraft:10,station:10,satellite:8.5,engine:9,drone:7.5}[p.kind]+(i%3),W=24,D=20;
+places.forEach((p,i)=>{const free=FREE.includes(p.id),side=i%2?1:-1,z=-Math.floor(i/2)*GAP-14,g=new T.Group(),tone=mat(tones[(i*5+(i>>2))%tones.length]),h={rocket:14,nasa:20,aircraft:10,station:10,satellite:8.5,engine:9,drone:7.5}[p.kind]+(i%3),W=24,D=20;
   g.add(box(W,h,D,tone,0,h/2,-D/2),box(W+.8,.6,D+.8,M.ink,0,h+.2,-D/2));
   if(p.kind==='aircraft'||p.kind==='station'){const r=cyl(W/2,W/2,D,tone,0,h,-D/2,40);r.rotation.x=Math.PI/2;r.scale.z=.34;g.add(r)}
   const wt=winMat[i%2].clone();wt.repeat.set(2,Math.max(1,Math.round((h-7)/3)));wt.needsUpdate=true;if(h>9.5){const wm=new T.MeshBasicMaterial({map:wt});const w=new T.Mesh(new T.PlaneGeometry(W-3,h-8.2),wm);w.position.set(0,6.9+(h-8.2)/2,.03);g.add(w)}
@@ -67,7 +70,7 @@ places.forEach((p,i)=>{const side=i%2?1:-1,z=-Math.floor(i/2)*GAP-14,g=new T.Gro
   // entrance: yellow frame, lit lobby, two sliding glass doors
   g.add(box(.5,4.9,1.4,M.hi,-3.1,2.45,.6),box(.5,4.9,1.4,M.hi,3.1,2.45,.6),box(6.7,.6,1.9,M.hi,0,5.1,.75),box(5.8,4.7,.1,M.warm,0,2.35,-.02));
   const dl=box(2.75,4.6,.09,M.glass,-1.4,2.3,.35),dr=box(2.75,4.6,.09,M.glass,1.4,2.3,.35);for(const d of[dl,dr])d.add(box(.09,4.6,.14,M.ink,-1.35),box(.09,4.6,.14,M.ink,1.35),box(.1,1,.2,M.steel,d===dl?1.05:-1.05,0,.1));g.add(dl,dr);
-  const nm=sign(15,2.1,(x,w,hh)=>{x.fillStyle='#141414';x.fillRect(0,0,w,hh);x.textBaseline='middle';x.textAlign='center';x.fillStyle='#fff';fit(x,p.name,CAPS,w-90,118);x.fillText(p.name,w/2,hh/2+4)},80);nm.position.set(0,6.7,1.75);g.add(nm);
+  const nm=sign(15,2.1,(x,w,hh)=>{x.fillStyle='#141414';x.fillRect(0,0,w,hh);x.textBaseline='middle';x.textAlign='center';x.fillStyle='#fff';fit(x,p.name,CAPS,w-90,118);x.fillText(p.name,w/2,hh/2+4)},80);nm.position.set(0,6.7,1.75);g.add(nm);if(free){const fs=sign(2.6,1.1,(x,w,hh)=>{x.fillStyle='#d7261e';x.fillRect(0,0,w,hh);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font=CAPS.replace('$',64);x.fillText('FREE',w/2,hh/2+4)});fs.position.set(5.2,4.6,1.7);g.add(fs)}
   const m=model[p.kind]();if(p.kind==='rocket'||p.kind==='nasa'){m.scale.setScalar(.62);m.position.set(9.4,.2,6.6);g.add(cyl(1.9,2.1,.5,M.ink,9.4,.25,6.6))}else{m.scale.multiplyScalar(p.kind==='aircraft'?.78:.8);m.position.set(8.9,0,6.2);m.rotation.y=p.kind==='aircraft'?.7:-.5}g.add(m);track(m);
   for(const x of[-10.6,-6]){const t=cyl(.16,.2,1.6,mat(0x4a3527),x,.8,6.4,8),l=new T.Mesh(new T.IcosahedronGeometry(1.35,1),mat(0x46584a,{flatShading:true}));l.position.set(x,2.7,6.4);l.scale.y=1.25;g.add(t,l)}
   g.position.set(side*front,0,z);g.rotation.y=-side*Math.PI/2;street.add(g);const pick=box(W,h,1,new T.MeshBasicMaterial({visible:false}),0,h/2,.6);pick.userData.id=p.id;g.add(pick);hit.push(pick);
@@ -101,10 +104,11 @@ const angle=(a,b)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a));
 function fly(to,ms){return new Promise(done=>{if(calm)ms=1;flying={a:{p:pos.clone(),y:yaw,t:pitch},b:{p:new T.Vector3(...to.p),y:angle(yaw,to.y??yaw),t:to.t??0},s:performance.now(),ms,done};vel=0;lookX=0})}
 const fade=on=>new Promise(r=>{const f=$('#fade');f.style.transition=`opacity ${calm?0:on?.35:.6}s`;f.style.opacity=on?1:0;setTimeout(r,calm?1:on?360:200)});
 const card=(h,short)=>{const c=$('#card');c.className='tourcard'+(short?' short':'');c.innerHTML=h};
-function streetCard(p){near=p;card(p?`<h2>${esc(p.name)}</h2><p class="where">${esc(p.what)}</p><p>${esc(p.note)}</p><div class="row"><button class="button primary" data-enter="${p.id}">Walk in</button><a class="button" href="./company.html?c=${p.id}#projects">Explore projects</a></div>`:'')}
+function lockedCard(p){near=p;const v=p.videos[0];card(`<h2>${esc(p.name)}</h2><p>This walk-through is part of Studio. It is free for your first 3 days, then US$15 a month. The video is always free.</p><div class="row"><a class="button rbf" href="./login.html?mode=signup&next=checkout">Try Studio free</a><a class="button" href="./company.html?c=${p.id}#tour">Watch the video</a></div><p style="margin-top:12px">Free to walk: ${FREE.map(i=>`<button class="textbutton" data-visit="${i}">${esc(places.find(x=>x.id===i).name)}</button>`).join(', ')}</p><p style="margin-top:8px"><a href="./login.html">Already a member? Sign in</a></p>`)}
+function streetCard(p){near=p;card(p?`<h2>${esc(p.name)} ${tag(p)}</h2><p class="where">${esc(p.what)}</p><p>${esc(p.note)}</p><div class="row"><button class="button primary" data-enter="${p.id}">Walk in</button><a class="button" href="./company.html?c=${p.id}#projects">Explore projects</a></div>`:'')}
 let busy=false;
 async function goTo(id){if(busy)return;busy=true;begin();if(mode==='hall')await leave(true);const s=spots[id];closeFilm();const d=Math.abs(pos.z-s.z);await fly({p:[0,2.6,s.z+9],y:0,t:.03},Math.min(2600,500+d*14));await fly({p:[-s.side*1.5,2.7,s.z],y:-s.side*Math.PI/2,t:.12},900);streetCard(places.find(p=>p.id===id));busy=false}
-async function enter(id){if(busy)return;const p=places.find(x=>x.id===id),s=spots[id];if(mode!=='street')return;if(Math.abs(pos.z-s.z)>6)await goTo(id);busy=true;card('');near=null;
+async function enter(id){if(busy)return;const p=places.find(x=>x.id===id),s=spots[id];if(mode!=='street')return;if(Math.abs(pos.z-s.z)>6)await goTo(id);if(!await canWalk(id))return lockedCard(p);busy=true;card('');near=null;
   await fly({p:[s.side*6,2.5,s.z],y:-s.side*Math.PI/2,t:.03},900);s.want=1;await new Promise(r=>setTimeout(r,calm?1:420));const f=fly({p:[s.side*(front+.6),2.5,s.z],y:-s.side*Math.PI/2,t:0},1300);setTimeout(()=>fade(true),calm?0:850);await f;await fade(true);
   hall=buildHall(p);scene=hall;mode='hall';here=p;stop=0;pos.set(0,2.7,12);yaw=0;pitch=0;s.want=0;stamp(p.id);history.replaceState(null,'','#'+p.id);$('#leave').hidden=false;$('#jumpwrap').hidden=true;$('#hud').classList.add('inside');fade(false);
   await fly({p:[.6,3,7],y:.06,t:.03},2300);hallCard();busy=false}
