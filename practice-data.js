@@ -1,4 +1,4 @@
-// Interview practice: the questions. Everyone can read these. Solutions for the first three are in practice-free.js, the rest in practice-answers.js.
+// Interview practice: the questions. Everyone sees the titles; only the first three open without full access. Solutions for the first three are in practice-free.js, the rest in practice-answers.js.
 // a: the answer. n = number, tol = how close counts as right (0.03 is 3%), u = unit. Or pick = list of choices and ok = the right one.
 export const FREE_SOLUTIONS=3;
 export const LEVELS=['','Warm-up','Core','Interview','Hard','Expert'];

@@ -45,10 +45,11 @@ function card(a){
   // Only people who joined back when there was a free trial can land here.
   if(a.status==='trialing')return`<h2>This opens with your first payment</h2><p>${a.trialEnd?`Your first payment is on ${date(a.trialEnd)}.`:'It unlocks as soon as your first payment goes through.'}</p>${what}<a class="button big" href="./commerce.html">See my account</a>`;
   return`<h2>Internships come with full access</h2>${what}<a class="button big" href="./commerce.html">Get full access</a><p style="margin:16px 0 0">${a.signedIn?'Your free account':'A free account'} opens 5 company tours and 3 projects.</p>${a.signedIn?'<a class="alt" href="./tours.html">Go to my free tours</a>':'<a class="alt" href="./login.html?next=internships">I’m a member, sign in</a>'}`}
-export async function gate(root){
+// custom(account) can give the card its own words, for pages other than internships.
+export async function gate(root,custom=card){
   const a=await account(),ok=INTERNSHIP_STATUS.includes(a.status),still=matchMedia('(prefers-reduced-motion: reduce)').matches,box=root.querySelector('.gatecard');let seen=false;try{seen=sessionStorage.getItem('guppy-open')==='1'}catch{}
   if(ok&&(seen||still)){root.remove();return true}
-  if(!ok){box.innerHTML=card(a);root.classList.add('inpage');const t=document.querySelector('#teaser');if(t){t.hidden=false;try{const {teaser}=await import('./internships-teaser.js?v=1228d');await teaser(t)}catch(e){console.warn('No preview roles',e);t.hidden=true}}}
+  if(!ok){box.innerHTML=custom(a);root.classList.add('inpage');const t=document.querySelector('#teaser');if(t){t.hidden=false;try{const {teaser}=await import('./internships-teaser.js?v=1228d');await teaser(t)}catch(e){console.warn('No preview roles',e);t.hidden=true}}}
   let v=null;try{v=scene(root)}catch(e){console.warn('No 3D here',e)}
   if(!v){if(ok){root.remove();return true}root.classList.add('shown','flat');return false}
   if(!ok&&still){v.draw(6,false);root.classList.add('shown');return false}
