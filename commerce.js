@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { DEAL_ON, DEAL, PLAN, usd } from "./pricing.js?v=1228a";
-import { compare } from "./compare.js?v=1228a";
+import { compare } from "./compare.js?v=1228p";
 
 const SUPABASE_URL = "https://mpseexgimmtdfqtirohj.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_FrtttA6zw63UzoVoeqs8XQ_21Mkp4oS";

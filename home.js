@@ -37,3 +37,7 @@ if(still){document.body.classList.add('calm');redesign(1)}
 else{addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();cur=goal;door(cur)}
 // How many internships each satellite company has on our list right now
 fetch('./internships.json').then(r=>r.json()).then(d=>{for(const b of $$('.fleet [data-co]')){const n=d.internships.filter(x=>x.company===b.dataset.co).length;if(n)b.querySelector('span').textContent=`${b.dataset.co==='Amazon Leo'?'Amazon':b.dataset.co}, ${n} internship${n>1?'s':''}`}}).catch(()=>{});
+
+// The interview practice picture: the COPV question, moving only while you can see it.
+{const cv=$('.drill canvas');if(cv){let on=false,D,c;const size=()=>{const d=Math.min(devicePixelRatio||1,2),w=cv.clientWidth;cv.width=w*d;cv.height=w*d*.75;c=cv.getContext('2d');c.setTransform(cv.width/640,0,0,cv.height/480,0,0)};
+new IntersectionObserver(async e=>{on=e[0].isIntersecting;if(on&&!D){D=await import('./practice-draw.js?v=1228p');size();addEventListener('resize',()=>{size();if(still)D.draw(c,11,1.4,0,1)});if(still){D.draw(c,11,1.4,0,1);return}requestAnimationFrame(function f(ms){if(on)D.draw(c,11,ms/1000,0,1);requestAnimationFrame(f)})}},{rootMargin:'100px'}).observe(cv)}}

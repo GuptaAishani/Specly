@@ -1,0 +1,62 @@
+// Interview practice. Anyone can read every question. The first few solutions are open, the rest come with full access.
+import './site.js?v=1228p';
+import {account,isMember} from './access.js';
+import {QUESTIONS,TOPICS,LEVELS,FREE_SOLUTIONS} from './practice-data.js?v=1228p';
+import {draw,W,H} from './practice-draw.js?v=1228p';
+const main=document.querySelector('#main'),still=matchMedia('(prefers-reduced-motion: reduce)').matches,N=QUESTIONS.length;
+const topicName=k=>TOPICS.find(t=>t[0]===k)[1],save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}},load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+let done=new Set(load('guppy-practice',[])),topic='all',level=0,member=false,signedIn=false,stop=()=>{};
+const ready=account().then(async a=>{signedIn=a.signedIn;member=await isMember()});
+const dots=l=>`<span class="lv" role="img" aria-label="Level ${l} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=l?'on':''}"></i>`).join('')}</span>`;
+const lock='<svg class="qlock" viewBox="0 0 12 14" width="13" height="15" aria-hidden="true"><path d="M3 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="1" y="6" width="10" height="7.5" rx="1.8" fill="currentColor"/></svg>';
+const open=n=>n<=FREE_SOLUTIONS||member;
+const fit=cv=>{const d=Math.min(devicePixelRatio||1,2),w=Math.max(80,cv.clientWidth);cv.width=Math.round(w*d);cv.height=Math.round(w*d*H/W);const c=cv.getContext('2d');c.setTransform(cv.width/W,0,0,cv.height/H,0,0);return c};
+
+function list(){stop();document.title='Aerospace interview questions | guppyfish';
+  const show=q=>(topic==='all'||q.topic===topic)&&(!level||q.level===level),hit=QUESTIONS.filter(show);
+  main.innerHTML=`<section class="cohead"><h1>Practice the interview <span class="beta">Beta</span></h1><p>Aerospace questions from beam basics to COPVs and cryogenic tanks, each with a moving drawing. They are included with full access, so you don’t need to buy a separate interview question site.</p></section>
+  <p class="wip"><b>Work in progress.</b> There are ${N} questions so far and more are on the way. Think an answer is wrong? <a href="./contact.html">Tell me</a> and I’ll check it.</p>
+  <section class="pfind"><div class="pick" role="group" aria-label="Topic"><button type="button" data-topic="all" aria-pressed="${topic==='all'}">All topics</button>${TOPICS.map(([k,n])=>`<button type="button" data-topic="${k}" aria-pressed="${topic===k}">${n}</button>`).join('')}</div>
+  <div class="pick lvls" role="group" aria-label="Level"><button type="button" data-level="0" aria-pressed="${!level}">Any level</button>${[1,2,3,4,5].map(l=>`<button type="button" data-level="${l}" aria-pressed="${level===l}"><b>${l}</b> ${LEVELS[l]}</button>`).join('')}</div></section>
+  <p class="tally" role="status">${done.size?`You have solved ${done.size} of ${N}. `:''}${hit.length===N?'':`Showing ${hit.length} ${hit.length===1?'question':'questions'}.`}</p>
+  ${TOPICS.map(([k,n,d])=>{const Q=hit.filter(q=>q.topic===k);return Q.length?`<section class="ptopic"><header><h2>${n}</h2><p>${d}</p></header><div class="qgrid">${Q.map(q=>`<a class="qcard" href="?q=${q.n}" data-q="${q.n}"><span class="qpic"><canvas data-n="${q.n}" aria-hidden="true"></canvas></span><span class="qmeta">${dots(q.level)} Level ${q.level}</span><strong>${q.n}. ${q.t}</strong><span class="qtag">${done.has(q.n)?'<b class="ok">Solved</b>':''}${q.n<=FREE_SOLUTIONS&&!member?'<b>Free solution</b>':!open(q.n)?`${lock} Solution with full access`:''}</span></a>`).join('')}</div></section>`:''}).join('')||'<p class="none">No questions match yet. Try another level or topic.</p>'}
+  ${member?'':`<section class="solgate pgate"><h2>One plan, not five subscriptions</h2><p>Full access opens every solution here, plus all 45 projects, all 31 company tours and the internship finder.</p><a class="button big" href="./commerce.html">Get full access</a></section>`}`;
+  const cs=[...main.querySelectorAll('.qpic canvas')];const paint=()=>cs.forEach(cv=>draw(fit(cv),+cv.dataset.n,1.35,0,1,true));paint();
+  // the drawing moves while you point at it
+  let raf=0;const off=[];cs.forEach(cv=>{const a=cv.closest('a');if(still)return;a.addEventListener('pointerenter',e=>{if(e.pointerType==='touch')return;const c=fit(cv),t0=performance.now();cancelAnimationFrame(raf);(function f(now){draw(c,+cv.dataset.n,1.35+Math.max(0,now-t0)/1000,0,1,true);raf=requestAnimationFrame(f)})(t0)});a.addEventListener('pointerleave',()=>cancelAnimationFrame(raf))});
+  addEventListener('resize',paint);stop=()=>{cancelAnimationFrame(raf);removeEventListener('resize',paint)}}
+
+const lines=e=>e?`<div class="eqs">${e.map(([a,b,r])=>`<div><span>${a}</span><span>${b}</span><strong>${r}</strong></div>`).join('')}</div>`:'';
+function question(n){stop();const q=QUESTIONS[n-1],P=QUESTIONS[n-2],X=QUESTIONS[n];document.title=`${q.t} | guppyfish`;
+  main.innerHTML=`<nav class="qnav" aria-label="Questions"><a href="./practice.html" data-q="0">All questions</a><span>${P?`<a href="?q=${P.n}" data-q="${P.n}">Previous</a>`:''}${X?`<a href="?q=${X.n}" data-q="${X.n}">Next</a>`:''}</span></nav>
+  <article class="qwrap"><div class="qstage"><div class="qboard"><canvas class="live" role="img" aria-label="Moving drawing for the question: ${q.t}"></canvas><canvas class="pen" aria-hidden="true"></canvas></div><div class="qtools"><button type="button" data-pen aria-pressed="false">Draw on it</button><button type="button" data-wipe hidden>Clear my drawing</button><span class="now" aria-live="polite"></span></div></div>
+  <div class="qside"><p class="qmeta">${topicName(q.topic)} ${dots(q.level)} Level ${q.level}, ${LEVELS[q.level].toLowerCase()}</p><h1>${q.t}</h1><p class="ask">${q.q}</p><dl class="given">${q.g.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
+  <form class="try">${q.a.pick?`<fieldset><legend>Your answer</legend>${q.a.pick.map((p,i)=>`<label><input type="radio" name="a" value="${i}"> ${p}</label>`).join('')}</fieldset>`:`<label for="a">${q.a.ask}</label><span class="num"><input id="a" name="a" type="text" inputmode="decimal" autocomplete="off"><i>${q.a.u}</i></span>`}<button class="button primary">Check</button></form><p class="verdict" role="status"></p>
+  <details class="hint"><summary>Give me a hint</summary><p>${q.h}</p></details><section class="qsol" aria-label="Solution"><p class="note">Loading…</p></section></div></article>`;
+  const cv=main.querySelector('.live'),pen=main.querySelector('.pen'),board=main.querySelector('.qboard'),now=main.querySelector('.now');let c,step=0,s0=0,raf=0,on=true,T0=performance.now();
+  const paint=ms=>{const t=still?1.35:(ms-T0)/1000+.3,k=still||!step?1:Math.min(1,(ms-s0)/1300);draw(c,n,t,step,k*k*(3-2*k))};
+  const loop=ms=>{if(on)paint(ms);raf=requestAnimationFrame(loop)};
+  let strokes=[],drawing=null;const ink=()=>{const g=fit(pen);g.lineCap=g.lineJoin='round';g.lineWidth=5;g.strokeStyle='#1f5f7a';for(const s of strokes){g.beginPath();s.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke()}main.querySelector('[data-wipe]').hidden=!strokes.length};
+  const size=()=>{c=fit(cv);ink();if(still)paint(0)};size();addEventListener('resize',size);const io=new IntersectionObserver(e=>on=e[0].isIntersecting);io.observe(cv);if(!still)raf=requestAnimationFrame(loop);
+  document.fonts?.ready.then(()=>still&&paint(0));
+  const at=e=>{const r=pen.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
+  pen.onpointerdown=e=>{drawing=[at(e)];strokes.push(drawing);pen.setPointerCapture(e.pointerId)};pen.onpointermove=e=>{if(drawing){drawing.push(at(e));ink()}};pen.onpointerup=pen.onpointercancel=()=>{drawing=null;ink()};
+  main.querySelector('[data-pen]').onclick=e=>{const p=board.classList.toggle('inking');e.currentTarget.setAttribute('aria-pressed',p);e.currentTarget.textContent=p?'Stop drawing':'Draw on it'};main.querySelector('[data-wipe]').onclick=()=>{strokes=[];ink()};
+  stop=()=>{cancelAnimationFrame(raf);removeEventListener('resize',size);io.disconnect()};
+  const say=main.querySelector('.verdict');main.querySelector('.try').onsubmit=e=>{e.preventDefault();const v=new FormData(e.target).get('a');let ok,msg='';
+    if(v===null||String(v).trim()===''){say.className='verdict';say.textContent='Put in an answer first.';return}
+    if(q.a.pick)ok=+v===q.a.ok;else{const x=parseFloat(String(v).replace(/[,\s]/g,'').replace('−','-'));if(!Number.isFinite(x)){say.className='verdict';say.textContent='Type a number.';return}const r=Math.abs(x)/q.a.n;ok=Math.abs(x-q.a.n)<=q.a.n*q.a.tol;if(!ok)msg=x<0&&Math.abs(r-1)<=q.a.tol?' The size is right. Check the direction.':Math.abs(Math.log10(r)-Math.round(Math.log10(r)))<.015&&Math.abs(Math.log10(r))>.5?' The digits are right. Check your units.':Math.abs(r-2)<.05||Math.abs(r-.5)<.02?' You are off by a factor of 2.':''}
+    say.className='verdict '+(ok?'yes':'no');say.textContent=ok?'That’s right. Now say it out loud in 20 seconds, like they asked you.':`Not yet.${msg||' Try the hint, or change your approach.'}`;if(ok){done.add(n);save('guppy-practice',[...done])}};
+  const box=main.querySelector('.qsol');ready.then(async()=>{if(!box.isConnected)return;
+    if(!open(n)){box.innerHTML=`<div class="qshut"><h2>${lock} The solution comes with full access</h2><p>You can still check your answer for free. Full access adds the step by step solution, the drawing for each step, what to say in the interview and the follow-up question.</p><a class="button big" href="./commerce.html">Get full access</a>${signedIn?'':'<a class="alt" href="./login.html?next=practice">I’m a member, sign in</a>'}<p class="note">Solutions 1 to ${FREE_SOLUTIONS} are free. <a href="?q=1" data-q="1">Try the first one</a></p></div>`;return}
+    let S;try{S=(await import(n<=FREE_SOLUTIONS?'./practice-free.js?v=1228p':'./practice-answers.js?v=1228p')).solutions[n]}catch(e){console.warn(e);box.innerHTML='<p class="note">The solution did not load. Refresh the page to try again.</p>';return}
+    if(!box.isConnected)return;box.innerHTML=`<button type="button" class="button big reveal">Show the solution</button>`;box.firstChild.onclick=()=>{
+      box.innerHTML=`<div class="solsteps"><h2>Solution</h2><p>Tap a step to see it on the drawing.</p><ol>${S.s.map((x,i)=>`<li><button type="button" data-step="${i+1}" aria-expanded="false">${x.t}</button><div class="solbody"><p>${x.b}</p>${lines(x.e)}</div></li>`).join('')}</ol></div><div class="saythis"><h3>Say it in the interview</h3><p>${S.say}</p></div><details class="hint"><summary>They will probably ask next</summary><p>${S.next}</p></details>`;
+      const go=k=>{step=k;s0=performance.now();box.querySelectorAll('[data-step]').forEach(b=>{const o=+b.dataset.step===k;b.setAttribute('aria-expanded',o);b.parentElement.classList.toggle('open',o)});now.textContent=k?S.s[k-1].t:'';if(still)paint(0);if(k&&innerWidth<=900){const y=box.querySelector(`[data-step="${k}"]`).getBoundingClientRect().top-main.querySelector('.qstage').offsetHeight-10;if(y<0||y>innerHeight*.35)scrollBy({top:y,behavior:still?'instant':'smooth'})}};
+      box.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>go(+b.dataset.step===step?0:+b.dataset.step));go(1);box.querySelector('[data-step="1"]').focus({preventScroll:true})}})}
+
+function route(top=true){const n=Math.round(+new URLSearchParams(location.search).get('q'));n>=1&&n<=N?question(n):list();if(top)scrollTo({top:0,behavior:'instant'})}
+let back=0;main.addEventListener('click',e=>{const a=e.target.closest('a[data-q]');if(a&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();if(!/q=/.test(location.search))back=scrollY;history.pushState({},'',+a.dataset.q?`?q=${a.dataset.q}`:'./practice.html');route();if(!+a.dataset.q)scrollTo({top:back,behavior:'instant'});return}
+  const t=e.target.closest('[data-topic],[data-level]');if(t){if(t.dataset.topic)topic=t.dataset.topic;else level=+t.dataset.level;list();main.querySelector(t.dataset.topic?`[data-topic="${topic}"]`:`[data-level="${level}"]`).focus({preventScroll:true})}});
+addEventListener('popstate',()=>{route();if(!/q=/.test(location.search))scrollTo({top:back,behavior:'instant'})});
+route(false);ready.then(()=>{if(member&&!/q=/.test(location.search))list()});

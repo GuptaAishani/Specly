@@ -15,7 +15,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
 const card = document.querySelector('#auth-card');
 const messageBox = document.querySelector('#auth-message');
 const params = new URLSearchParams(location.search);
-const PLACES = { tours: './tours.html', internships: './internships.html', projects: './projects.html' };
+const PLACES = { tours: './tours.html', internships: './internships.html', projects: './projects.html', practice: './practice.html' };
 let mode = params.get('mode') || 'signin';
 let routing = false;
 let recoveryMode = mode === 'recovery';
