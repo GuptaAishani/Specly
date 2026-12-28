@@ -48,7 +48,7 @@ function card(a){
 export async function gate(root){
   const a=await account(),ok=INTERNSHIP_STATUS.includes(a.status),still=matchMedia('(prefers-reduced-motion: reduce)').matches,box=root.querySelector('.gatecard');let seen=false;try{seen=sessionStorage.getItem('guppy-open')==='1'}catch{}
   if(ok&&(seen||still)){root.remove();return true}
-  if(!ok){box.innerHTML=card(a);root.classList.add('inpage');const t=document.querySelector('#teaser');if(t){t.hidden=false;try{const {teaser}=await import('./internships-teaser.js');await teaser(t)}catch(e){console.warn('No preview roles',e);t.hidden=true}}}
+  if(!ok){box.innerHTML=card(a);root.classList.add('inpage');const t=document.querySelector('#teaser');if(t){t.hidden=false;try{const {teaser}=await import('./internships-teaser.js?v=1228c');await teaser(t)}catch(e){console.warn('No preview roles',e);t.hidden=true}}}
   let v=null;try{v=scene(root)}catch(e){console.warn('No 3D here',e)}
   if(!v){if(ok){root.remove();return true}root.classList.add('shown','flat');return false}
   if(!ok&&still){v.draw(6,false);root.classList.add('shown');return false}
