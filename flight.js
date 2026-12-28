@@ -3,6 +3,7 @@ import * as T from './vendor/three.module.min.js';
 import {buildRockets} from './rockets.js';
 import {makeSky} from './sky.js';
 import {makeGuppy,makeBubbles} from './guppy.js';
+import {makeLaunch} from './launch.js';
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t;
 
 export function flight(root){
@@ -21,11 +22,9 @@ export function flight(root){
   const key=new T.DirectionalLight('#fff1dc',2.1);key.position.set(-6,7,9);scene.add(key);const rim=new T.DirectionalLight('#e07a6a',1.3);rim.position.set(8,2,-5);scene.add(rim);scene.add(new T.HemisphereLight('#fffaf0','#6b2a35',.6));
   const paint=new T.MeshPhysicalMaterial({vertexColors:true,roughness:.42,metalness:.08,clearcoat:.55,clearcoatRoughness:.28,side:T.DoubleSide,envMapIntensity:.55});
 
-  let flame;
   const rockets=buildRockets(paint),all=[];
   for(const r of rockets){for(const p of r.parts){scene.add(p.mesh);all.push(p);p.r=r}
-    const g=[];for(const[x,z,rad,len]of r.flames){const c=new T.ConeGeometry(rad,len,20,10,true);c.rotateX(Math.PI);c.translate(x,-len/2+.02,z);g.push(c)}
-    r.fire=g.map(q=>{const m=new T.Mesh(q,flame);scene.add(m);return m})}
+    r.X=r.x;r.y0=0}
 
 
   const gup=makeGuppy(paint),bub=makeBubbles(innerWidth<700?44:80);scene.add(gup.g,bub.mesh);
@@ -35,9 +34,7 @@ export function flight(root){
   const pads=new T.InstancedMesh(new T.BoxGeometry(1,.16,1),new T.MeshBasicMaterial({color:'#7a1a31'}),rockets.length),M=new T.Matrix4(),Q=new T.Quaternion(),A=new T.Vector3(),B=new T.Vector3();
   rockets.forEach((r,i)=>pads.setMatrixAt(i,M.compose(A.set(r.x,-.09,0),Q,B.set(r.key==='electron'?.5:1.25,1,1.6))));scene.add(pads);
 
-  // smoke, as solid puffs of ink
-  const NS=innerWidth<700?150:260,smoke=new T.InstancedMesh(new T.IcosahedronGeometry(1,3),new T.MeshStandardMaterial({roughness:.95,envMapIntensity:.7}),NS),pf=[];
-  {const cs=['#fffaf0','#f6e6cf','#ebcdb0','#e3aa9b','#c97672'].map(c=>new T.Color(c));for(let i=0;i<NS;i++){const r=rockets[i%rockets.length],a=Math.random()*6.28,d=Math.random();pf.push({x:r.x+(Math.random()-.5)*.8,vx:Math.cos(a)*d*2.6,z:Math.sin(a)*1.4,vz:Math.sin(a)*d*2,s:.35+Math.random()*1.15*(r.h>60?1.15:.6),up:Math.random()*2.1,d:Math.random()*.35});smoke.setColorAt(i,cs[i%5])}smoke.frustumCulled=false;scene.add(smoke)}
+  const blast=makeLaunch(ren,rockets,innerWidth<700);scene.add(blast.group);
 
   // planets share one inky shader
   const noise=`float h(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float n(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
@@ -69,10 +66,6 @@ export function flight(root){
   for(const[id,d,r,a,c,o]of defs){const an=a*Math.PI/180,pos=new T.Vector3(Math.cos(an)*d,0,Math.sin(an)*d);bodies[id]={pos,r};if(id!=='earth'){const m=new T.Mesh(new T.SphereGeometry(r,48,32),ink(c,o));m.position.copy(pos);m.rotation.z=.2;sol.add(m);bodies[id].mesh=m}
     if(d){const L=new T.LineLoop(new T.BufferGeometry().setFromPoints(Array.from({length:200},(_,i)=>new T.Vector3(Math.cos(i/200*6.2832)*d,0,Math.sin(i/200*6.2832)*d))),new T.LineBasicMaterial({color:'#d9a79a',transparent:true,opacity:.4}));sol.add(L)}}
   const solar=new T.Group();sol.position.copy(bodies.earth.pos).negate();solar.scale.setScalar(F);scene.add(solar);
-
-  flame=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{t:time,p:{value:0}},vertexShader:'varying vec2 v;uniform float t,p;void main(){v=uv;vec3 q=position;float d=uv.y;q.xz*=1.+.12*sin(q.y*9.+t*40.)*(1.-d);q.y*=p*(1.+.07*sin(t*31.));gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.);}',
-    fragmentShader:'varying vec2 v;uniform float t,p;void main(){float d=1.-v.y;vec3 k=mix(vec3(1.,.99,.93),vec3(.97,.83,.56),smoothstep(.1,.16,d));k=mix(k,vec3(.88,.52,.32),smoothstep(.4,.46,d));k=mix(k,vec3(.62,.13,.22),smoothstep(.72,.78,d));gl_FragColor=vec4(k,min(1.,p*3.));}'});
-  rockets.forEach(r=>r.fire.forEach(m=>m.material=flame));
 
   // words that follow things in the scene
   let order=0;const names=$$('[data-rocket]').map(e=>({e,r:rockets.find(r=>r.key===e.dataset.rocket),i:order++})),tags=$$('[data-part]').map(e=>({e,p:all.find(p=>p.tag===e.dataset.part)})),worlds=$$('[data-world]').map(e=>({e,b:bodies[e.dataset.world]}));
@@ -122,11 +115,9 @@ export function flight(root){
         if(mg>0){const t=cl(mg*1.5-q.seed*.5),k=t*t*(3-2*t),dx=x-MO.x,dy=y-MO.y,a=k*k*7,m=1-Math.pow(k,1.6),bul=1+Math.sin(k*Math.PI)*.35;x=MO.x+(dx*Math.cos(a)-dy*Math.sin(a))*m*bul;y=MO.y+(dx*Math.sin(a)+dy*Math.cos(a))*m*bul;z=z*m+Math.sin(k*Math.PI)*4*(q.seed-.4);s=1-k*.86;if(t>=1)s=.0001;q.mesh.rotation.z=k*(q.seed-.5)*14;q.mesh.rotation.x=k*q.seed*9}else q.mesh.rotation.x=q.mesh.rotation.z=0;
         if(intro){const t=cl((it-1.52-Math.abs(r.x)*.05-q.seed*.28)/.8);if(t<1){const k=1-Math.pow(1-t,2.6),u=1-k,arc=Math.sin(k*Math.PI);x=mix(MO.x,x,k);y=mix(MO.y,y,k)+arc*(3+q.seed*4);z=mix(MO.z,z,k)+arc*(2+q.seed*3);s=t<=0?.0001:mix(.12,1,k)*(1+.14*Math.sin(k*Math.PI));q.mesh.rotation.z=u*(q.seed-.5)*16;q.mesh.rotation.x=u*q.seed*12;rot+=u*8}}
         q.mesh.visible=show;q.mesh.position.set(x,y,z);q.mesh.rotation.y=rot;q.mesh.scale.setScalar(s)}
-      for(const f of r.fire){f.visible=igni>0&&ex<.4;f.position.set(X,y0+.02-(r.key==='shuttle'?-.1:0),0)}r.X=X;r.y0=y0}
-    flame.uniforms.p.value=Math.max(.001,igni*(1-ss(.25,.29,p)));
-    // smoke
-    const sm=ss(.05,.24,p);smoke.visible=sm>0&&p<.3;if(smoke.visible){for(let i=0;i<NS;i++){const q=pf[i],k=cl(sm*1.5-q.d);M.compose(A.set(q.x+q.vx*k*1.5,q.s*k*.5+q.up*k*k,.4+q.z+q.vz*k),Q,B.setScalar(Math.max(.0001,q.s*Math.pow(k,.6)*1.25*(1-ss(.9,1.4,k)*.3))));smoke.setMatrixAt(i,M)}smoke.instanceMatrix.needsUpdate=true}
-    ground.visible=pads.visible=p<.3;pads.scale.x=tall?.66:cl(cam.aspect/1.62,1,1.42);smoke.scale.x=tall?.8:pads.scale.x;
+      r.X=X;r.y0=y0}
+    blast.update({sec,sm:p<.3?ss(.045,.21,p):0,fire:igni*(1-ss(.25,.29,p)),trail:ss(.10,.15,p)*(1-ss(.24,.285,p)),wide:tall?.66:cl(cam.aspect/1.62,1,1.42),low:q>0});
+    ground.visible=pads.visible=p<.3;pads.scale.x=tall?.66:cl(cam.aspect/1.62,1,1.42);
     // Earth and fleet
     earth.visible=er>0;const pop=er*(1+.12*Math.sin(er*Math.PI));earth.position.set(mix(MO.x,C.x,Math.min(1,er*1.15)),C.y,0);if(er>=1||p>.755)earth.position.copy(C);earth.scale.setScalar(Math.max(.001,pop));earth.rotation.y=-.5+(p-.8)*4+Math.sin(sec*.06)*.35;sats.visible=er>.2&&so<.75;sats.position.copy(C);sats.material.uniforms.grow.value=ss(.745,.80,p);pk+=((pick>=0?1:0)-pk)*.12;sats.material.uniforms.pk.value=pk;
     solar.visible=so>0;solar.position.copy(C);if(so>0){solar.rotation.z=tall?-Math.PI/2:0;solar.rotation.x=0;const s=F*mix(.6,1,so);solar.scale.setScalar(s);for(const k in bodies)if(bodies[k].mesh)bodies[k].mesh.rotation.y=sec*(k==='sun'?.03:.12)}

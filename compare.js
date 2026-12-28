@@ -1,6 +1,6 @@
 // Membership page: guppyfish on the throne, next to three popular job apps.
 // Prices and features come from each company's own site. Re-check them now and then, and update CHECKED.
-import {DEAL_ON,DEAL,PLAN,usd} from './pricing.js?v=1227c';
+import {DEAL_ON,DEAL,PLAN,usd} from './pricing.js?v=1228a';
 const CHECKED='December 27, 2026';
 const RIVALS=[
   {name:'LinkedIn Premium Career',price:39.99,gives:'Recruiter messages, job insights, courses',src:'https://premium.linkedin.com/careers/career'},
