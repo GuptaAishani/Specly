@@ -15,3 +15,8 @@ People already paying $15 or $19.99 stay on that price.
 The crossed-out price has to be a real one: checkout must really charge 39.99 without the code. Do not call it a "was" price, because the plan used to be $15.
 
 The page promises "75% off FOREVER". That is only true if the Stripe coupon duration is **Forever**, and if members who joined with the code keep 9.99 even when you raise prices later.
+
+## Other coupon codes
+
+The Membership page accepts any active customer-facing code in Stripe. Nothing on the site needs changing when you add one.
+Deploy the latest `supabase/functions/create-checkout/index.ts` so the page can also say how long a discount lasts (once, some months, or forever). Without it, codes still work, and the page shows today's price only.

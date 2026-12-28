@@ -35,7 +35,26 @@ async function getSubscription(userId){
 }
 
 let code = DEAL_ON ? DEAL.code : '';
-const price = () => !DEAL_ON ? PLAN : code ? DEAL.now : DEAL.regular;
+// Any other active Stripe code: {code, now, plan} as Stripe answered. plan says how long the discount lasts, when the server tells us.
+let other = null;
+const price = () => !DEAL_ON ? PLAN : other ? other.now : code ? DEAL.now : DEAL.regular;
+const lasts = () => { const d=other?.plan; return !other||d?.duration==='forever'?'forever':d?.duration==='repeating'&&d.months?d.months:d?.duration==='once'?1:0 };
+function lastsNote(){const n=lasts(),full=usd(DEAL.regular);return n==='forever'?'You keep this price every month while you stay a member.':n===1?`For your first month, then ${full} a month.`:n?`For ${n} months, then ${full} a month.`:`This is what you pay today. Checkout shows the price for later months, never more than ${full}.`}
+function termsText(){const n=lasts(),now=`US${usd(price())}`,full=`US${usd(DEAL.regular)}`,end='I can cancel anytime.';return n==='forever'?`I authorize ${now}/month plus applicable tax starting today, automatically renewed until I cancel. ${end}`:n===1?`I authorize ${now} plus applicable tax today, then ${full}/month plus applicable tax, automatically renewed until I cancel. ${end}`:n?`I authorize ${now}/month plus applicable tax for ${n} months starting today, then ${full}/month plus applicable tax, automatically renewed until I cancel. ${end}`:`I authorize ${now} plus applicable tax today, then the monthly price shown at checkout, up to ${full}/month plus applicable tax, automatically renewed until I cancel. ${end}`}
+async function askCheckout(c){
+  const {data:{session},error}=await supabase.auth.getSession();
+  if(error)throw error;if(!session)throw Error('Your sign-in expired. Please sign in again.');
+  const {data,error:fnError}=await supabase.functions.invoke('create-checkout',{body:{accepted:true,...(c?{code:c}:{})}});
+  if(fnError)throw Error((await fnError.context?.json?.().catch(()=>null))?.error||fnError.message);if(!data?.url)throw Error(data?.error||'Stripe did not return a checkout URL.');
+  return data;
+}
+async function applyCode(v,user,returning){
+  if(!v){message('Type a code first.',true);return}
+  if(v===DEAL.code){code=v;other=null;message('');renderCheckout(user,returning);return}
+  const b=$('#code-form button'),f=$('#code');b.disabled=f.disabled=true;message(`Checking ${v}…`);
+  try{const d=await askCheckout(v),now=d.amount/100;if(!Number.isFinite(now)||now>=DEAL.regular)throw Error(`${v} does not lower this price.`);code=v;other={code:v,now,plan:d.discount||null};message(`${v} is applied.`);renderCheckout(user,returning)}
+  catch(e){console.error(e);message(/is not active/i.test(e.message)?`${v} is not an active code. Check the spelling and try again.`:/inactive|No such price/i.test(e.message)?'Checkout is being updated. Please try again later.':e.message||'We could not check that code. Please try again.',true);b.disabled=f.disabled=false;f.focus()}
+}
 
 function renderSignedOut() {
   compare('visitor');
@@ -55,14 +74,15 @@ function renderSignedOut() {
 const cross = `<svg class="cross" viewBox="0 0 200 70" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M8 58C60 44 130 22 193 9"/><path pathLength="1" d="M10 13C70 26 132 45 190 61"/></svg>`;
 function tag() {
   if (!DEAL_ON) return `<div class="pricetag"><p class="nowprice"><strong>${usd(PLAN)}</strong> a month</p><p class="pricenote">US dollars, plus tax.</p></div>`;
+  if (other) return `<div class="pricetag on"><p class="regular"><span>Regular price</span> <s>${usd(DEAL.regular)}${cross}</s></p><p class="nowprice"><strong>${usd(other.now)}</strong> ${lasts()&&lasts()!==1?'a month':'today'}</p><p class="codeline"><b>${esc(other.code)}</b> is applied <button type="button" id="drop-code">Use a different code</button></p><p class="pricenote">${lastsNote()} US dollars, plus tax.</p></div>`;
   return code
-    ? `<div class="pricetag on"><p class="offtag">${DEAL.off}% off FOREVER</p><p class="regular"><span>Regular price</span> <s>${usd(DEAL.regular)}${cross}</s></p><p class="nowprice"><strong>${usd(DEAL.now)}</strong> a month</p><p class="codeline"><b>${DEAL.code}</b> is applied <button type="button" id="drop-code">Remove</button></p><p class="pricenote">You keep this price every month while you stay a member. US dollars, plus tax.</p></div>`
-    : `<div class="pricetag"><p class="nowprice"><strong>${usd(DEAL.regular)}</strong> a month</p><form id="code-form"><label for="code">Use code ${DEAL.code} for ${DEAL.off}% off</label><div><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${DEAL.code}"><button class="button" type="submit">Apply</button></div></form><p class="pricenote">US dollars, plus tax.</p></div>`;
+    ? `<div class="pricetag on"><p class="offtag">${DEAL.off}% off FOREVER</p><p class="regular"><span>Regular price</span> <s>${usd(DEAL.regular)}${cross}</s></p><p class="nowprice"><strong>${usd(DEAL.now)}</strong> a month</p><p class="codeline"><b>${DEAL.code}</b> is applied <button type="button" id="drop-code">Use a different code</button></p><p class="pricenote">You keep this price every month while you stay a member. US dollars, plus tax.</p></div>`
+    : `<div class="pricetag"><p class="nowprice"><strong>${usd(DEAL.regular)}</strong> a month</p><form id="code-form"><label for="code">Have a code? ${DEAL.code} gets you ${DEAL.off}% off.</label><div><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="Your code"><button class="button" type="submit">Apply</button></div></form><p class="pricenote">US dollars, plus tax.</p></div>`;
 }
 
 function renderCheckout(user, returning=false) {
   compare('free');
-  const terms=`I authorize US${usd(price())}/month plus applicable tax starting today, automatically renewed until I cancel. I can cancel anytime.`;
+  const terms=termsText();
   card.innerHTML = `
     <h2>${returning?'Come back to full access.':'Open everything.'}</h2>
     ${tag()}
@@ -76,8 +96,8 @@ function renderCheckout(user, returning=false) {
   setBusy(false);
   $("#checkout-form")?.addEventListener("submit", handleCheckout);
   $("#signout-button")?.addEventListener("click", handleSignOut);
-  $("#drop-code")?.addEventListener("click",()=>{code='';message('');renderCheckout(user,returning);$('#code')?.focus()});
-  $("#code-form")?.addEventListener("submit",e=>{e.preventDefault();const v=$('#code').value.trim().toUpperCase();if(v!==DEAL.code){message(v?`${v} is not a code we know. Try ${DEAL.code}.`:`Type ${DEAL.code} first.`,true);return}code=v;message('');renderCheckout(user,returning)});
+  $("#drop-code")?.addEventListener("click",()=>{code='';other=null;message('');renderCheckout(user,returning);$('#code')?.focus()});
+  $("#code-form")?.addEventListener("submit",e=>{e.preventDefault();applyCode($('#code').value.trim().toUpperCase(),user,returning)});
 }
 
 function renderMember(user, subscription){
@@ -107,10 +127,7 @@ async function handleCheckout(event){
   if(new FormData(form).get('accepted')!=='on'){message('Please accept the subscription terms before continuing.',true);return}
   button.disabled=true;message('Opening secure Stripe Checkout…');
   try{
-    const {data:{session},error}=await supabase.auth.getSession();
-    if(error)throw error;if(!session)throw Error('Your sign-in expired. Please sign in again.');
-    const {data,error:fnError}=await supabase.functions.invoke('create-checkout',{body:{accepted:true,...(code?{code}:{})}});
-    if(fnError)throw Error((await fnError.context?.json?.().catch(()=>null))?.error||fnError.message);if(!data?.url)throw Error(data?.error||'Stripe did not return a checkout URL.');
+    const data=await askCheckout(code);
     const due=Math.round(price()*100);
     if(data.amount!==due){console.error('Price mismatch. Page:',due,'Stripe:',data.amount,'See PRICING.md');throw Error('Checkout is being updated, so we stopped before payment. Nothing was charged. Please try again later.')}
     location.assign(data.url);

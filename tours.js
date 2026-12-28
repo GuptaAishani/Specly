@@ -112,7 +112,7 @@ function buildHall(p){
   const s=new T.Scene();s.background=new T.Color(0x2e0c14);s.fog=new T.Fog(0x2e0c14,40,120);const n=Math.max(1,p.videos.length),L=26+n*20,H=12,cx=0;
   s.environment=skyEnv;s.environmentIntensity=.42;s.add(new T.HemisphereLight(0xffffff,0x8b8371,1.35));const k=new T.DirectionalLight(0xfff1d0,1.7);k.position.set(12,30,10);s.add(k);
   const fl=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#c9b49f';x.fillRect(0,0,256,256);x.strokeStyle='#a58d7c';x.lineWidth=3;x.strokeRect(0,0,256,256);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(6,L/4);return new T.MeshStandardMaterial({map:t,roughness:.18,metalness:.15})})();
-  s.add(flat(26,L+20,fl,cx,0,-L/2+6),box(.4,H,L+20,mat(0xeadcc8),13,H/2,-L/2+6),box(.4,H,L+20,mat(0xdfccb4),-13,H/2,-L/2+6),box(26,H,.4,mat(0x5b1426),0,H/2,-L-3),box(26,H,.4,mat(0xeadcc8),0,H/2,15));
+  s.add(flat(26,L+20,fl,cx,0,-L/2+6),box(.4,H,L+20,mat(0xeadcc8),13,H/2,-L/2+6),box(.4,H,L+20,mat(0xdfccb4),-13,H/2,-L/2+6),box(26,H,.4,mat(0x5b1426),0,H/2,-L-3),(()=>{s.userData.back=box(26,H,.4,mat(0xeadcc8),0,H/2,15);return s.userData.back})());
   s.add(box(.06,.7,L+20,M.hi,12.75,.35,-L/2+6),box(.06,.7,L+20,M.hi,-12.75,.35,-L/2+6));for(const x of[-3.3,2.7])s.add(flat(.18,L+8,M.hi,x,.015,-L/2+4));
   for(let z=8;z>-L;z-=6){s.add(box(26,.45,.45,M.ink,0,H-.6,z),box(8,.1,.5,M.warm,4,H-.95,z),box(8,.1,.5,M.warm,-7,H-.95,z));const b=cyl(.07,.07,26,M.steel,0,H-1.7,z,6);b.rotation.z=Math.PI/2;s.add(b)}
   const crane=grp(box(24,.9,1.1,M.hi,0,H-2.4,0),box(1.4,1,1.5,M.red,-7,H-3.2,0),cyl(.03,.03,2,M.ink,-7,H-4.6,0,6));crane.userData.crane=L;s.add(crane);
@@ -122,23 +122,43 @@ function buildHall(p){
     s.add(box(.5,h+.7,W+.7,M.ink,12.75,5.1,z));const sc=sign(W,h,(x,w,hh)=>{x.fillStyle='#3a0a17';x.fillRect(0,0,w,hh);x.fillStyle='#dfbf96';x.beginPath();x.arc(w/2,hh*.36,76,0,7);x.fill();x.fillStyle='#3a0a17';x.beginPath();x.moveTo(w/2-22,hh*.36-36);x.lineTo(w/2+42,hh*.36);x.lineTo(w/2-22,hh*.36+36);x.fill();x.fillStyle='#fff';x.textAlign='center';const t=v?v[1]:p.link[1];x.font=SER.replace('$',74);wrap(x,t,w-160).forEach((l,j)=>x.fillText(l,w/2,hh*.68+j*78))},90);sc.position.set(12.45,5.1,z);sc.rotation.y=-Math.PI/2;sc.userData.film=i;s.add(sc);screens.push({mesh:sc,z,W,h,video:v});
     const it=items[i%items.length]();it.position.x+=-7.4;it.position.z+=z+1;if(p.kind==='rocket'&&i===0)it.position.y=0;s.add(it);track(it);s.add(flat(8.6,11,new T.MeshBasicMaterial({color:0,transparent:true,opacity:.13}),-7.4,.02,z))}
   const out=sign(9,3.4,(x,w,h)=>{x.fillStyle='#a63f4c';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.textAlign='center';fit(x,'Now you build something',SER,w-80,96);x.fillText('Now you build something',w/2,140);fit(x,'Projects that fit '+p.name,CAPS,w-90,54);x.fillText('Projects that fit '+p.name,w/2,240)},100);out.position.set(0,7.4,-L-2.6);const door=grp(box(5,5,.1,M.warm,0,2.5,0),box(.4,5.2,.3,M.hi,-2.7,2.6,0),box(.4,5.2,.3,M.hi,2.7,2.6,0),box(5.8,.4,.3,M.hi,0,5.2,0));door.position.z=-L-2.7;s.add(out,door);
-  s.userData={L,crane,n};return s}
+  s.userData={L,crane,n,back:s.userData.back};return s}
+
+/* ---------- the doorway: the hall is drawn live through the open door, so walking in is one move with no cut ---------- */
+const DOOR=15,peek=new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType,samples:small?2:4}),pcam=new T.PerspectiveCamera();pcam.rotation.order='YXZ';
+const pane=new T.Mesh(new T.PlaneGeometry(5.8,4.7),new T.ShaderMaterial({transparent:true,uniforms:{map:{value:peek.texture},res:{value:new T.Vector2(1,1)},o:{value:0}},vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D map;uniform vec2 res;uniform float o;void main(){gl_FragColor=vec4(texture2D(map,gl_FragCoord.xy/res).rgb,o);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'}));pane.visible=false;pane.renderOrder=-1;street.add(pane);under.push(pane);
+let prep=null,portal=null,prepT=0;
+const inHall=(s,v)=>v.set(s.side*(v.z-s.z),v.y,DOOR-(s.side*v.x-front)),depth=(s,v)=>s.side*v.x-front;
+// Builds a hall and readies its materials and pictures ahead of time, so nothing hitches at the door.
+function ready(p){if(prep?.id===p.id)return prep;if(prep){const old=new Set();prep.hall.traverse(o=>old.add(o));for(const l of[spinners,bobbers])for(let i=l.length;i--;)if(old.has(l[i]))l.splice(i,1)}
+  const h=buildHall(p);prep={id:p.id,hall:h};h.updateMatrixWorld(true);h.traverse(o=>{if(o.isMesh&&o.material.map)renderer.initTexture(o.material.map)});
+  try{renderer.setRenderTarget(peek);const a=renderer.compileAsync(h,cam);renderer.setRenderTarget(null);prep.wait=Promise.all([a,renderer.compileAsync(h,cam)]).catch(()=>{})}catch{renderer.setRenderTarget(null);prep.wait=Promise.resolve()}return prep}
+function readySoon(p){clearTimeout(prepT);prepT=setTimeout(async()=>{if(mode==='street'&&!portal&&near===p&&!flying&&await canWalk(p.id)&&mode==='street'&&!portal)ready(p)},500)}
+function look(now){const s=portal.s,b=renderer.getDrawingBufferSize(pane.material.uniforms.res.value);if(peek.width!==b.x||peek.height!==b.y)peek.setSize(b.x,b.y);
+  pane.material.uniforms.o.value=calm?1:Math.min(1,(now-portal.t)/650);pcam.fov=cam.fov;pcam.aspect=cam.aspect;pcam.near=cam.near;pcam.far=cam.far;pcam.updateProjectionMatrix();inHall(s,pcam.position.copy(cam.position));pcam.rotation.set(cam.rotation.x,cam.rotation.y+s.side*Math.PI/2,cam.rotation.z);
+  // the guppy swims through first: past the door it is drawn in the hall
+  const thru=depth(s,fish.p)>-1.4,g=gup.g;if(thru){hall.add(g,shade);inHall(s,g.position);g.rotation.y+=s.side*Math.PI/2;inHall(s,shade.position)}else if(g.parent!==street)street.add(g,shade);
+  renderer.setRenderTarget(peek);renderer.clear();renderer.render(hall,pcam);renderer.setRenderTarget(null)}
+// The camera is in the doorway: carry on with the same step, in the hall's own coordinates.
+function cross(){const{s,p}=portal,q=s.side*Math.PI/2;portal=null;pane.visible=false;scene=hall;mode='hall';here=p;stop=0;prep=null;inHall(s,pos);yaw+=q;py+=q;if(flying){inHall(s,flying.a.p);inHall(s,flying.b.p);flying.a.y+=q;flying.b.y+=q}
+  inHall(s,fish.p);fish.h+=q;hall.add(gup.g,bub.mesh,shade);bub.clear();stamp(p.id);history.replaceState(null,'','#'+p.id);$('#leave').hidden=false;$('#jumpwrap').hidden=true;$('#hud').classList.add('inside')}
 
 /* ---------- moving around ---------- */
 let mode='street',pos=new T.Vector3(1.2,.62,9),yaw=.02,pitch=.12,vel=0,lookX=0,roll=0,kick=0,py=0,jolt=0,here=null,near=null,stop=0,flying=null,started=false,scene=street;
 const sm=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const glide=t=>{const a=.3,v=1/(1-a);return t<a?v*t*t/(2*a):t>1-a?1-v*(1-t)*(1-t)/(2*a):v*(t-a/2)};
 const angle=(a,b)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a));
-function fly(to,ms){return new Promise(done=>{if(calm)ms=1;flying={a:{p:pos.clone(),y:yaw,t:pitch},b:{p:new T.Vector3(...to.p),y:angle(yaw,to.y??yaw),t:to.t??0},s:performance.now(),ms,done};vel=0;lookX=0})}
+function fly(to,ms){return new Promise(done=>{if(calm)ms=1;flying={a:{p:pos.clone(),y:yaw,t:pitch},b:{p:new T.Vector3(...to.p),y:angle(yaw,to.y??yaw),t:to.t??0},ease:to.ease,s:performance.now(),ms,done};vel=0;lookX=0})}
 const fade=on=>new Promise(r=>{const f=$('#fade');f.style.transition=`opacity ${calm?0:on?.35:.6}s`;f.style.opacity=on?1:0;setTimeout(r,calm?1:on?360:200)});
 const card=(h,short)=>{const c=$('#card');c.className='tourcard'+(short?' short':'');c.innerHTML=h};
 function lockedCard(p){near=p;const v=p.videos[0];card(`<h2>${esc(p.name)}</h2><p>This walk-through comes with full access. The video is always free.</p><div class="row"><a class="button rbf" href="./commerce.html">Get full access</a><a class="button" href="./company.html?c=${p.id}#tour">Watch the video</a></div><p style="margin-top:12px">Free to walk: ${FREE.map(i=>`<button class="textbutton" data-visit="${i}">${esc(places.find(x=>x.id===i).name)}</button>`).join(', ')}</p><p style="margin-top:8px"><a href="./login.html">Already a member? Sign in</a></p>`)}
-function streetCard(p){near=p;card(p?`<h2>${esc(p.name)} ${tag(p)}</h2><p class="where">${esc(p.what)}</p><p>${esc(p.note)}</p><div class="row"><button class="button primary" data-enter="${p.id}">Walk in</button><a class="button" href="./company.html?c=${p.id}#projects">Explore projects</a></div>`:'')}
+function streetCard(p){near=p;if(p)readySoon(p);card(p?`<h2>${esc(p.name)} ${tag(p)}</h2><p class="where">${esc(p.what)}</p><p>${esc(p.note)}</p><div class="row"><button class="button primary" data-enter="${p.id}">Walk in</button><a class="button" href="./company.html?c=${p.id}#projects">Explore projects</a></div>`:'')}
 let busy=false;
 async function goTo(id){if(!await allowed())return;if(busy)return;busy=true;begin();if(mode==='hall')await leave(true);const s=spots[id];closeFilm();const d=Math.abs(pos.z-s.z);await fly({p:[0,2.6,s.z+9],y:0,t:.03},Math.min(2600,500+d*14));await fly({p:[-s.side*1.5,2.7,s.z],y:-s.side*Math.PI/2,t:.12},900);jolt=performance.now();streetCard(places.find(p=>p.id===id));busy=false}
 async function enter(id){if(!await allowed())return;if(busy)return;const p=places.find(x=>x.id===id),s=spots[id];if(mode!=='street')return;if(Math.abs(pos.z-s.z)>6)await goTo(id);if(!await canWalk(id))return lockedCard(p);busy=true;card('');near=null;
-  await fly({p:[s.side*6,2.5,s.z],y:-s.side*Math.PI/2,t:.03},900);s.want=1;kick=calm?0:10;await new Promise(r=>setTimeout(r,calm?1:420));const f=fly({p:[s.side*(front+.6),2.5,s.z],y:-s.side*Math.PI/2,t:0},1300);setTimeout(()=>fade(true),calm?0:850);await f;await fade(true);
-  hall=buildHall(p);scene=hall;mode='hall';here=p;stop=0;pos.set(0,2.7,12);yaw=0;pitch=0;s.want=0;stamp(p.id);history.replaceState(null,'','#'+p.id);$('#leave').hidden=false;$('#jumpwrap').hidden=true;$('#hud').classList.add('inside');fade(false);
-  await fly({p:[.6,3,7],y:.06,t:.03},2300);hallCard();busy=false}
+  lookX=0;const r=ready(p);await Promise.race([r.wait,new Promise(d=>setTimeout(d,1500))]);hall=r.hall;hall.userData.back.visible=false;
+  pane.position.set(s.side*(front-.06),2.35,s.z);pane.rotation.y=-s.side*Math.PI/2;pane.visible=true;portal={s,p,t:performance.now()};setTimeout(()=>s.want=1,calm?0:350);
+  await fly({p:[s.side*(front+8),3,s.z+s.side*.6],y:-s.side*Math.PI/2+.06,t:.03,ease:glide},4300);s.want=0;hall.userData.back.visible=true;hallCard();busy=false}
 function hallCard(){const p=here,n=hall.userData.n;if(stop===0)return card(`<h2>${esc(p.name)}</h2><p class="where">${esc(p.where)}</p><p>${esc(p.note)}</p><h3 style="margin-top:12px">Look for</h3><ul>${lookFor[p.kind].map(x=>`<li>${x}</li>`).join('')}</ul><div class="row"><button class="button primary" data-next>Start the tour</button></div>`);
   if(stop<=n){const v=p.videos[stop-1];return card(`<h3>${p.videos.length>1?`Stop ${stop} of ${n}`:'The tour'}</h3><p>${esc(v?v[1]:p.link[1])}</p><div class="row">${v?`<button class="button rbf" data-play="${stop-1}">Play tour</button>`:`<a class="button rbf" href="${p.link[0]}" target="_blank" rel="noopener">${esc(p.link[1])}</a>`}<button class="button" data-next>${stop<n?'Next stop':'Finish'}</button></div>`,true)}
   card(`<h2>Your turn</h2><p>You saw how ${esc(p.name)} does it. Now build something that fits. There are four project ideas for this place.</p><div class="row"><a class="button rbf" href="./company.html?c=${p.id}#projects">Explore projects</a><button class="button" data-out>Visit another</button></div>`)}
@@ -147,7 +167,7 @@ async function next(d=1){if(busy||mode!=='hall')return;const n=hall.userData.n,t
   if(stop===0)await fly({p:[.6,3,7],y:.06,t:.03},1300);
   else if(stop<=n){const s=screens[stop-1];const x=12.4-filmDist(s);await fly({p:[-.4,2.8,s.z+8],y:.35,t:0},1500);await fly({p:[Math.max(-10.5,x),4.6,s.z],y:-Math.PI/2,t:portrait()?-.0:-.03},1300)}
   else await fly({p:[0,3,-hall.userData.L+9],y:0,t:.05},1700);hallCard();busy=false}
-async function leave(quiet){closeFilm();card('');await fade(true);const id=here.id,s=spots[id];mode='street';scene=street;hall=null;screens=[];spinners.length=0;bobbers.length=0;street.traverse(c=>{if(c.userData.spin)spinners.push(c);if(c.userData.bob)bobbers.push(c)});pos.set(-s.side*1.5,2.7,s.z);yaw=-s.side*Math.PI/2;pitch=.12;here=null;$('#leave').hidden=true;$('#jumpwrap').hidden=false;$('#hud').classList.remove('inside');history.replaceState(null,'',location.pathname+location.search);if(!quiet)streetCard(places.find(p=>p.id===id));await fade(false)}
+async function leave(quiet){closeFilm();card('');await fade(true);const id=here.id,s=spots[id];mode='street';scene=street;hall=null;screens=[];prep=null;spinners.length=0;bobbers.length=0;street.traverse(c=>{if(c.userData.spin)spinners.push(c);if(c.userData.bob)bobbers.push(c)});pos.set(-s.side*1.5,2.7,s.z);yaw=-s.side*Math.PI/2;pitch=.12;here=null;$('#leave').hidden=true;$('#jumpwrap').hidden=false;$('#hud').classList.remove('inside');history.replaceState(null,'',location.pathname+location.search);if(!quiet)streetCard(places.find(p=>p.id===id));await fade(false)}
 const portrait=()=>cam.aspect<.9;
 function play(i){const v=here.videos[i],f=$('#film');if(!canEmbed){open(yt(v[0]),'_blank','noopener');return}f.hidden=false;f.innerHTML=`<iframe title="${esc(v[1])}" src="https://www.youtube-nocookie.com/embed/${v[0]}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; fullscreen; picture-in-picture; gyroscope; accelerometer" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><a href="${yt(v[0])}" target="_blank" rel="noopener">Not playing? Open on YouTube</a>`;f.dataset.i=i;delete f.dataset.w;placeFilm()}
 function closeFilm(){const f=$('#film');f.hidden=true;f.innerHTML='';delete f.dataset.w}
@@ -176,7 +196,7 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;if(b=
 const gup=makeGuppy(new T.MeshPhysicalMaterial({vertexColors:true,roughness:.36,metalness:.05,clearcoat:.8,clearcoatRoughness:.2,side:T.DoubleSide})),bub=makeBubbles(64),shade=new T.Mesh(new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:0x1a0408,transparent:true,opacity:.34,depthWrite:false}));shade.rotation.x=-Math.PI/2;
 const fish={p:new T.Vector3(0,1.6,2),v:0,h:Math.PI/2,rest:0,ph:0,b:0,poke:-1e9,roll:0},FT=new T.Vector3(),FO=new T.Vector3();
 const near2=(a,b)=>a-Math.round((a-b)/(Math.PI*2))*Math.PI*2; // the angle a, written so it is the short way round from b
-function guide(dt,now){const inside=mode==='hall';if(gup.g.parent!==scene){scene.add(gup.g,bub.mesh,shade);bub.clear();fish.rest=0;fish.snap=1}
+function guide(dt,now){const inside=mode==='hall';if(gup.g.parent!==scene&&!portal){scene.add(gup.g,bub.mesh,shade);bub.clear();fish.rest=0;fish.snap=1}
   const a=yaw+lookX*.65,wait=!started&&!inside,D=inside?4.7:wait?(small?13:10):small?6.8:5.8,side=inside?-1.5:wait?(small?-2.6:3.6):0,E=wait?cam.position:pos;const tv=inside&&stop>0&&stop<=hall.userData.n&&!flying;FT.set(E.x-Math.sin(a)*D+Math.cos(a)*side,Math.max(1.25,E.y-(tv?2.15:.95)),E.z-Math.cos(a)*D-Math.sin(a)*side);FT.x+=Math.sin(now/900)*.32*Math.cos(a);FT.z-=Math.sin(now/900)*.32*Math.sin(a);
   FO.copy(fish.p);if(fish.snap||fish.p.distanceTo(FT)>16){fish.p.copy(FT);FO.copy(FT);fish.snap=0}else{fish.p.lerp(FT,1-Math.exp(-dt*5));const g=fish.p.distanceTo(FT);if(g>2.4)fish.p.lerp(FT,1-2.4/g)}const dx=fish.p.x-FO.x,dz=fish.p.z-FO.z,sp=dt>0?Math.hypot(dx,dz)/dt:0;fish.v+=(sp-fish.v)*Math.min(1,dt*6);
   // It always points the way you are going: into the screen for forward, round to face you for back. It keeps that direction when you stop.
@@ -192,21 +212,23 @@ function guide(dt,now){const inside=mode==='hall';if(gup.g.parent!==scene){scene
 let baseFov=60;function size(){const w=world.clientWidth,h=world.clientHeight;renderer.setSize(w,h,false);{const b=renderer.getDrawingBufferSize(new T.Vector2());rd.u.res.value.copy(b);const k=small?.42:.5;mirror.setSize(Math.max(8,b.x*k|0),Math.max(8,b.y*k|0))}cam.aspect=w/h;baseFov=Math.min(88,Math.max(56,2*Math.atan(Math.tan(33*Math.PI/180)/cam.aspect)*180/Math.PI));cam.fov=baseFov;cam.updateProjectionMatrix();if(mode==='hall'&&stop>0&&stop<=hall.userData.n&&!flying){pos.x=Math.max(-10.5,12.4-filmDist(screens[stop-1]))}}
 new ResizeObserver(size).observe(world);size();
 let last=performance.now(),lastT=last,t00=last,slow=16,visible=true;new IntersectionObserver(e=>visible=e[0].isIntersecting).observe(world);
+let stride=0;
 function frame(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
-  if(flying){const f=flying,k=Math.max(0,Math.min(1,(now-f.s)/f.ms)),e=sm(k);pos.lerpVectors(f.a.p,f.b.p,e);yaw=f.a.y+(f.b.y-f.a.y)*e;pitch=f.a.t+(f.b.t-f.a.t)*e;if(k>=1){flying=null;f.done()}}
-  else if(mode==='street'&&started){const u=(keys.arrowup||keys.w?1:0)-(keys.arrowdown||keys.s?1:0);if(u)vel+=u*dt*1.1;const t=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0);if(t)lookX-=t*dt*1.6;vel*=Math.pow(.02,dt);
+  if(flying){const f=flying,k=Math.max(0,Math.min(1,(now-f.s)/f.ms)),e=(f.ease||sm)(k);pos.lerpVectors(f.a.p,f.b.p,e);yaw=f.a.y+(f.b.y-f.a.y)*e;pitch=f.a.t+(f.b.t-f.a.t)*e;if(k>=1){flying=null;f.done()}}
+  else if(mode==='street'&&started&&!portal){const u=(keys.arrowup||keys.w?1:0)-(keys.arrowdown||keys.s?1:0);if(u)vel+=u*dt*1.1;const t=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0);if(t)lookX-=t*dt*1.6;vel*=Math.pow(.02,dt);
     if(Math.abs(vel)>.004){pos.z=Math.max(-len+GAP-10,Math.min(24,pos.z-vel*dt*62));pos.x+=(0-pos.x)*Math.min(1,dt*3);yaw+=(angle(yaw,0)-yaw)*Math.min(1,dt*3);pitch+=(.05-pitch)*dt*3;if(!drag)lookX*=Math.pow(.25,dt);let best=null,bd=99;for(const p of places){const d=Math.abs(pos.z-11-spots[p.id].z)+(spots[p.id].side*-(yaw+lookX)<0?1:0);if(d<bd){bd=d;best=p}}if(best&&bd<11&&best!==near&&!busy)streetCard(best)}}
+  if(portal&&depth(portal.s,pos)>-.3)cross();
   for(const d of doors){const w=d.want?1:0;if(d.open!==w){d.open+=Math.sign(w-d.open)*Math.min(Math.abs(w-d.open),dt*1.9);const e=sm(d.open)*2.6;d.dl.position.x=-1.4-e;d.dr.position.x=1.4+e}}
   if(!calm){for(const s of spinners)s.userData.axis==='y'?s.rotation.y+=s.userData.spin*dt:s.rotation.z+=s.userData.spin*dt;for(const b of bobbers)b.position.y=3.2+Math.sin(now/700)*.22;if(hall)hall.userData.crane.position.z=-hall.userData.L/2+Math.sin(now/5200)*hall.userData.L*.34}
-  const idle=!started&&!calm,walkk=Math.min(1,Math.abs(vel)*6+(flying?.6:0));cam.position.copy(pos);if(!calm){cam.position.y+=Math.sin(now/115)*.035*walkk;cam.position.x+=Math.cos(now/230)*.03*walkk}
+  const idle=!started&&!calm,walkk=stride+=(Math.min(1,Math.abs(vel)*6+(flying?.6:0))-stride)*Math.min(1,dt*5);cam.position.copy(pos);if(!calm){cam.position.y+=Math.sin(now/115)*.035*walkk;cam.position.x+=Math.cos(now/230)*.03*walkk}
   const turn=(yaw+lookX-py)/Math.max(dt,.004);py=yaw+lookX;roll+=((calm?0:Math.max(-.12,Math.min(.12,turn*.055))+(idle?-.10:0))-roll)*Math.min(1,dt*4);kick*=Math.pow(.035,dt);
   // hit-stop: four frames of shake when you land in front of a door
   const jt=(now-jolt)/1000,jk=calm||jt>.28?0:(1-jt/.28)*.05;
   if(idle){cam.position.z-=Math.min(14,(now-t00)/1000*.55);cam.position.y+=Math.min(1.2,(now-t00)/1000*.05)}
   cam.rotation.set(pitch+Math.sin(now/17)*jk*.3,yaw+lookX+(idle?Math.sin(now/3800)*.07:0),roll+Math.sin(now/21)*jk*.4);const fv=baseFov+kick+walkk*(calm?0:2.5);if(Math.abs(cam.fov-fv)>.02){cam.fov=fv;cam.updateProjectionMatrix()}
   guide(dt,now);
-  if(visible){slow=slow*.95+Math.min(200,now-lastT)*.05;if(slow>36&&detail>-1&&now-t00>2500+(1-detail)*900||slow>120&&detail>-1&&now-t00>900){detail=slow>120?-1:detail-1;slow=20;renderer.setPixelRatio(detail>0?1.15:detail?.6:.9);size()}if(mode==='street'){cam.updateMatrixWorld();live(now)}renderer.render(scene,cam);placeFilm()}lastT=now;requestAnimationFrame(frame)}
+  if(visible){if(!portal)slow=slow*.95+Math.min(200,now-lastT)*.05;if(!portal&&(slow>36&&detail>-1&&now-t00>2500+(1-detail)*900||slow>120&&detail>-1&&now-t00>900)){detail=slow>120?-1:detail-1;slow=20;renderer.setPixelRatio(detail>0?1.15:detail?.6:.9);size()}if(mode==='street'){cam.updateMatrixWorld();live(now);if(portal)look(now)}renderer.render(scene,cam);placeFilm()}lastT=now;requestAnimationFrame(frame)}
 Promise.race([Promise.all([document.fonts.load('850 40px Anybody')]),new Promise(r=>setTimeout(r,1500))]).then(()=>requestAnimationFrame(frame));
 const want=()=>{const id=location.hash.slice(1);if(spots[id]&&here?.id!==id)goTo(id).then(()=>enter(id))};addEventListener('hashchange',want);want();
-const goBtn=$('#go');account().then(a=>{goBtn.disabled=false;goBtn.textContent=a.signedIn?'Start walking':'Start free'});globalThis.__tour={get detail(){return detail},set detail(v){detail=v},frame,sun,far,jet,cam,renderer,goTo,enter,next,play,leave,get busy(){return busy},pos};
+const goBtn=$('#go');account().then(a=>{goBtn.disabled=false;goBtn.textContent=a.signedIn?'Start walking':'Start free'});globalThis.__tour={get detail(){return detail},set detail(v){detail=v},frame,sun,far,jet,cam,renderer,goTo,enter,next,play,leave,get busy(){return busy},get mode(){return mode},pos};
 }

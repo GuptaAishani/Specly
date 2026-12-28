@@ -41,10 +41,19 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const code = typeof body?.code === "string" ? body.code.trim().toUpperCase().slice(0, 40) : "";
     let promotion: string | undefined;
+    let discount: { duration: string; months: number | null } | undefined;
     if (code) {
       const found = await stripe.promotionCodes.list({ code, active: true, limit: 1 });
       promotion = found.data[0]?.id;
       if (!promotion) return json({ error: `The code ${code} is not active. Nothing was charged.` }, 400);
+      // How long the discount lasts, so the page can say it before checkout.
+      try {
+        // deno-lint-ignore no-explicit-any
+        const promo = found.data[0] as any;
+        let coupon = promo.coupon ?? promo.promotion?.coupon;
+        if (typeof coupon === "string") coupon = await stripe.coupons.retrieve(coupon);
+        if (coupon?.duration) discount = { duration: coupon.duration, months: coupon.duration_in_months ?? null };
+      } catch (e) { console.error("Coupon details", e); }
     }
 
     const session = await stripe.checkout.sessions.create({
@@ -64,7 +73,7 @@ Deno.serve(async (req) => {
     });
 
     // The page compares this with the price it shows, and stops if they differ.
-    return json({ url: session.url, amount: session.amount_total });
+    return json({ url: session.url, amount: session.amount_total, discount });
   } catch (error) {
     console.error(error);
     return json({ error: error instanceof Error ? error.message : "Checkout failed." }, 500);
