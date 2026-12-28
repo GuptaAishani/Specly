@@ -122,4 +122,55 @@ next:'You make the bracket stiffer and it moves to 300 Hz. Does the load go down
 {t:'Let pressure do the rest',b:'Pressure pushes the two ends apart and takes load off the wall.',e:[['Area of the end','π × 1.83²','10.5 m²'],['Pressure needed','0.57 MN / 10.5 m²','54 kPa']]},
 {t:'Add judgment',b:'54 kPa is only about half an atmosphere. It is a safe side estimate, because pressure also smooths out the dents and raises the buckling stress. Add a safety factor on the load, and check bending from wind. Some early rockets had walls so thin that they fell over without pressure.'}],
 say:'“Theory says 93 megapascals, but a real thin shell gets about a third of that. That leaves me 0.57 meganewtons short, and 54 kilopascals of pressure on the end covers it.”',
-next:'Pressure or stiffeners? Pressure is nearly free if the tank needs it for the engines anyway. Stiffeners help when the tank must also stand empty on the ground.'}};
+next:'Pressure or stiffeners? Pressure is nearly free if the tank needs it for the engines anyway. Stiffeners help when the tank must also stand empty on the ground.'},
+21:{s:[
+{t:'Look at the teeth',b:'Where the teeth touch, both gears feel the same force. The big gear has 3 times the radius, so the same force makes 3 times the torque.',e:[['Ratio','60 / 20','3'],['Torque out','2.0 × 3','6.0 N·m']]},
+{t:'Pay for it with speed',b:'Power in equals power out, so 3 times the torque means a third of the speed.',e:[['Speed out','1,500 / 3','500 rpm'],['Check the power','2.0 × 157 = 6.0 × 52.4','314 W']]},
+{t:'Say the direction',b:'Two gears that touch spin opposite ways. Add a third gear in between if you need the same direction. It does not change the ratio.'}],
+say:'“Six newton meters at 500 rpm, spinning the other way. The torque goes up by three and the speed goes down by three, so the power is the same.”',
+next:'What do you lose in real life? About 1 to 3% of the power at each good spur gear pair, mostly as heat from the teeth sliding.'},
+22:{s:[
+{t:'Write the gap as one line',b:'Gap = slot minus three blocks.',e:[['On the drawing','60.6 − 3 × 20.0','0.60 mm']]},
+{t:'Go to the worst case',b:'Take the smallest slot and the three biggest blocks. Every tolerance adds up against you.',e:[['Smallest gap','60.4 − 3 × 20.1','0.10 mm'],['Biggest gap','60.8 − 3 × 19.9','1.10 mm']]},
+{t:'Ask how likely that is',b:'All four parts being at their limit at once is rare. If each size varies on its own, combine them with a root sum of squares.',e:[['Likely spread','√(3 × 0.1² + 0.2²)','± 0.26 mm'],['Likely gap','0.60 ± 0.26','0.34 to 0.86 mm']]}],
+say:'“Worst case it is 0.1 millimeters, so it always fits. Statistically it will usually be between about 0.3 and 0.9.”',
+next:'Which tolerance would you tighten first? The slot. It is the biggest one, so it matters the most in the root sum of squares.'},
+23:{s:[
+{t:'Unwrap the thread',b:'One turn of the thread is a ramp. It is as long as the circumference and as high as the lead.',e:[['Slope of the ramp','tan⁻¹(5 / (π × 18))','5.05°'],['Friction angle','tan⁻¹(0.12)','6.84°']]},
+{t:'Push the load up the ramp',b:'Lifting has to beat the slope and the friction together.',e:[['Torque','2,000 × 0.009 × tan(5.05° + 6.84°)','3.79 N·m']]},
+{t:'Turn off the power',b:'The friction angle is bigger than the slope, so the load cannot slide down by itself. The screw holds. This is called self locking.'},
+{t:'Do not trust it blindly',b:'The margin is small. Oil or vibration can lower the friction enough to let it creep. If someone could stand under it, add a brake.',e:[['Efficiency when lifting','','42%']]}],
+say:'“3.8 newton meters. It holds with the power off, because the friction angle is bigger than the lead angle. I would still add a brake.”',
+next:'Would a ball screw hold it? No. Its friction is tiny, so it is about 90% efficient and the load would spin it backward.'},
+24:{s:[
+{t:'Find the squeeze',b:'The hub stretches and the shaft shrinks until both are the same size. That leaves a pressure between them.',e:[['Pressure','200,000 × 0.040 × (80² − 40²) / (2 × 40 × 80²)','75 MPa']]},
+{t:'Turn the squeeze into grip',b:'Pressure times area gives the squeeze force. Friction turns it into grip, and the shaft radius turns that into torque.',e:[['Contact area','π × 40 × 40','5,027 mm²'],['Friction force','0.15 × 75 × 5,027','56.5 kN'],['Torque','56,500 × 0.020','1,131 N·m']]},
+{t:'Check the hub does not split',b:'The inside of the hub is stretched around the shaft. That is its worst spot.',e:[['Hoop stress in the hub','75 × (80² + 40²) / (80² − 40²)','125 MPa']]},
+{t:'Work out how to put it together',b:'Heat the hub so the hole grows. For 0.04 mm plus a little room, aim for 0.06 mm.',e:[['Heat the hub by','0.06 / (12 × 10⁻⁶ × 40)','125 °C']]}],
+say:'“The press fit makes about 75 megapascals, and friction turns that into roughly 1,100 newton meters. I would check hoop stress in the hub and heat it by about 125 degrees to assemble it.”',
+next:'What happens at very high speed? The hub grows outward from spinning, the pressure drops, and the joint can slip.'},
+25:{s:[
+{t:'Find the thick spot',b:'Where the rib meets the wall, there is a thick lump of plastic. It cools last. As it shrinks, it pulls the outside face in. That dent is called a sink mark.'},
+{t:'Make the rib thinner',b:'A common rule is to keep a rib at 50 to 60% of the wall. Cooling time goes with thickness squared, so a thinner rib freezes much sooner.',e:[['New rib','0.5 to 0.6 × 3 mm','1.5 to 1.8 mm'],['Rib cooling time','(1.5 / 3)²','a quarter']]},
+{t:'Get the stiffness back',b:'If the cover now bends too much, use two thin ribs or make the rib taller. Height counts cubed. Add a small draft angle so the part comes out of the mold.'}],
+say:'“That is a sink mark. The rib is as thick as the wall, so the joint cools last and pulls in. I would cut the rib to about 60% of the wall and add a second one if I need stiffness.”',
+next:'What could you try without changing the mold? Pack the mold with more pressure or for longer. It helps a little, but thinner ribs fix the cause.'},
+26:{s:[
+{t:'Say what the thermometer reads',b:'Both blocks sat in the same air all night, so both are at 20 °C. They are the same temperature.'},
+{t:'Follow the heat from your hand',b:'Your hand is warmer than both. Metal carries heat away from your skin quickly. Wood does not, so its surface warms up under your fingers.',e:[['Aluminum conducts','about 200 W/m·K',''],['Wood conducts','about 0.15 W/m·K','over 1,000 times less']]},
+{t:'Flip it to prove it',b:'Leave both in a 60 °C car. Now the metal feels hotter, even though they match again. It moves heat into your hand faster.'}],
+say:'“They are the same temperature. The metal pulls heat out of my hand faster, and that is what I feel.”',
+next:'Which one melts an ice cube faster? The metal, for the same reason. It brings heat to the ice faster.'},
+27:{s:[
+{t:'Find the total you can afford',b:'The chip can be 50 °C hotter than the air while pushing out 15 W.',e:[['Total resistance','(85 − 35) / 15','3.33 °C per W']]},
+{t:'Take away what you already have',b:'The heat goes through the chip case and the paste before it reaches the heat sink. Those come out of your budget.',e:[['Left for the heat sink','3.33 − 0.5 − 0.3','2.53 °C per W']]},
+{t:'Add margin',b:'Buy one that is clearly lower, such as 2.0. Dust, still air and a hot room all make it worse.',e:[['Chip with a 2.0 heat sink','35 + 15 × 2.8','77 °C']]}],
+say:'“I have 50 degrees and 15 watts, so 3.33 in total. Take off 0.8 for the case and paste, and I need 2.5 or lower. I would buy a 2.”',
+next:'You already have the best heat sink and it is still too hot. What now? Add a fan, make less heat, or let the chip slow down when it gets hot.'},
+28:{s:[
+{t:'Check it can be one temperature',b:'The Biot number compares how hard it is for heat to move inside the ball with how hard it is to leave the surface. Under 0.1 means the inside keeps up.',e:[['Biot number','50 × (0.020 / 6) / 170','0.001']]},
+{t:'Find the time constant',b:'It is the heat stored for each degree, divided by how fast the surface sheds it.',e:[['Time constant','2,700 × 900 × 0.020 / (6 × 50)','162 s']]},
+{t:'Cool it down',b:'The gap to the air shrinks by the same share every second.',e:[['Gap at the start','200 − 25','175 °C'],['Gap at the end','50 − 25','25 °C'],['Time','162 × ln(175 / 25)','315 s']]},
+{t:'Add judgment',b:'That is just over 5 minutes. It leaves out heat lost by glowing (radiation), which would make it a little faster at the start.'}],
+say:'“Biot is 0.001, so the ball is one temperature. The time constant is 162 seconds, and I need the natural log of 7 of them, so a bit over 5 minutes.”',
+next:'You make the ball twice as big with the same air. How long now? Twice as long. The time constant goes with the diameter.'}};
