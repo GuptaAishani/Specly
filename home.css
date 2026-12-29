@@ -90,3 +90,8 @@
 @media(max-aspect-ratio:95/100){.fields{left:50%;top:78px;transform:translateX(-50%);padding:3px}.fields a{font-size:14px;padding:10px 20px 11px}.title{top:132px}}
 @media(max-aspect-ratio:95/100) and (min-width:651px){.fields{top:80px}.title{top:142px}}
 @media(max-width:650px){.flight.dark .topright .button.small.mem{color:#fffaf0!important}}
+
+/* the field switch sits on its own row under the menu, and the words start below it */
+.fields,.fields a{white-space:nowrap}.fields{left:50%!important;transform:translateX(-50%);top:72px!important}
+@media(min-aspect-ratio:95/100){.title{top:calc(clamp(70px,10vh,120px) + 46px)}.tagline{top:calc(clamp(66px,10.4vh,124px) + 50px)}}
+@media(max-aspect-ratio:95/100){.fields{top:80px!important;width:min(95vw,480px);justify-content:center;gap:0}.fields a{padding:11px 0 12px;flex:1 1 auto;text-align:center;font-size:clamp(11.5px,3.15vw,14.5px);letter-spacing:-.01em}}
