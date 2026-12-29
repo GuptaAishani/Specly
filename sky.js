@@ -2,6 +2,8 @@
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 export const palettes={
   dawn:['#fbf3e4','#f4e5ce','#ebd3b4','#dfba99','#cf9a86'],
+  garage:['#fbf4e2','#f3e6c6','#e8d3a4','#d9b981','#c89a63'],
+  road:['#f6e3c3','#eac79a','#d99c78','#c4766a','#a8505a'],
   climb:['#e6b893','#cf8272','#a63f4c','#7a1a31','#560f22'],
   parts:['#fbf2e2','#f3e4cb','#ead3b3','#dfbe99','#d3a585'],
   merge:['#d99a80','#ad4a52','#7d1b33','#581023','#3a0a17'],

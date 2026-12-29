@@ -83,3 +83,10 @@
 @media(max-aspect-ratio:95/100){.tagline{left:0;right:0;top:auto;bottom:106px;text-align:center;color:#ffe9d2;font-size:clamp(13.5px,3.9vw,28px);line-height:1.28;transform:none;opacity:calc(1 - var(--p,0)*16)!important}.tagline b{display:block;margin:0;color:#f3c55f}.tagline a:hover{color:#f3c55f}}
 @media(max-aspect-ratio:95/100) and (max-height:760px){.launch .hint{display:none}.tagline{bottom:74px;font-size:clamp(12px,3.5vw,24px);line-height:1.2}}
 @media(max-aspect-ratio:95/100){.names b{font-size:clamp(10.5px,2.75vw,19px);font-weight:600}}
+
+/* aerospace or mechanical: the two front covers */
+.fields{position:absolute;z-index:6;left:calc(max(24px,(100vw - 1180px)/2) + 246px);top:17px;display:flex;gap:2px;padding:4px;border-radius:99px;background:#fffaf08c}.fields a{font:700 14.5px/1 var(--font);color:#3a0a17;text-decoration:none;padding:9px 15px 10px;border-radius:99px;white-space:nowrap}.fields a:hover{background:#fffaf0}.fields a[aria-current]{background:#7a1a31;color:#fff}.wait .fields{visibility:hidden!important}
+@media(max-width:1180px) and (min-aspect-ratio:95/100){.fields{left:35vw;top:70px}}
+@media(max-aspect-ratio:95/100){.fields{left:50%;top:78px;transform:translateX(-50%);padding:3px}.fields a{font-size:14px;padding:10px 20px 11px}.title{top:132px}}
+@media(max-aspect-ratio:95/100) and (min-width:651px){.fields{top:80px}.title{top:142px}}
+@media(max-width:650px){.flight.dark .topright .button.small.mem{color:#fffaf0!important}}
