@@ -40,4 +40,4 @@ fetch('./internships.json').then(r=>r.json()).then(d=>{for(const b of $$('.fleet
 
 // The interview practice picture: the COPV question, moving only while you can see it.
 {const cv=$('.drill canvas');if(cv){let on=false,D,c;const size=()=>{const d=Math.min(devicePixelRatio||1,2),w=cv.clientWidth;cv.width=w*d;cv.height=w*d*.75;c=cv.getContext('2d');c.setTransform(cv.width/640,0,0,cv.height/480,0,0)};
-new IntersectionObserver(async e=>{on=e[0].isIntersecting;if(on&&!D){D=await import('./practice-draw.js?v=1228p');size();addEventListener('resize',()=>{size();if(still)D.draw(c,11,1.4,0,1)});if(still){D.draw(c,11,1.4,0,1);return}requestAnimationFrame(function f(ms){if(on)D.draw(c,11,ms/1000,0,1);requestAnimationFrame(f)})}},{rootMargin:'100px'}).observe(cv)}}
+new IntersectionObserver(async e=>{on=e[0].isIntersecting;if(on&&!D){D=await import('./practice-draw.js?v=1229h');size();addEventListener('resize',()=>{size();if(still)D.draw(c,11,1.4,0,1)});if(still){D.draw(c,11,1.4,0,1);return}requestAnimationFrame(function f(ms){if(on)D.draw(c,11,ms/1000,0,1);requestAnimationFrame(f)})}},{rootMargin:'100px'}).observe(cv)}}
