@@ -74,12 +74,14 @@ export function flight(root){
   const PATH=[[0,0],[.09,.05],[.27,.315],[.62,.575],[.84,.785],[1,.845]],IN=4.4,titleEl=$('.title'),letters=[];let it=0,lastSec=0,swim=0,nextB=1,settled=false;
   let q=0,W=1,H=1,tall=false,p=0,to=0,dirty=true,seen=true,mx=0,my=0,sx=0,sy=0,pick=-1,pk=0;
   const hand=$('.fleet');hand?.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,off=pick===i;pick=off?-1:i;if(!off)sats.material.uniforms.pick.value=i;hand.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b&&!off))});
-  const size=()=>{W=stage.clientWidth;H=stage.clientHeight;tall=W/H<.95;ren.setPixelRatio(q?(q===1?1.1:.8):Math.min(devicePixelRatio||1,tall?1.75:1.6));ren.setSize(W,H,false);cam.aspect=W/H;sky.size();dirty=true;read()};
+  {const w=rockets.map(r=>{let a=9,b=-9;for(const q of r.parts){q.mesh.geometry.computeBoundingBox();const k=q.mesh.geometry.boundingBox;a=Math.min(a,q.home.x+k.min.x);b=Math.max(b,q.home.x+k.max.x)}return[a,b]}),sum=w.reduce((s,[a,b])=>s+b-a,0),gap=(24.5-1.5-sum)/(rockets.length-1);let x=-11.5;rockets.forEach((r,i)=>{r.px=x-w[i][0];x+=w[i][1]-w[i][0]+gap})}
+  const pad=()=>{rockets.forEach((r,i)=>pads.setMatrixAt(i,M.compose(A.set(tall?r.px:r.x,-.09,0),Q.identity(),B.set(r.key==='electron'?.5:1.25,1,1.6))));pads.instanceMatrix.needsUpdate=true;for(const n of names)n.w=n.e.offsetWidth/2};
+  const size=()=>{W=stage.clientWidth;H=stage.clientHeight;tall=W/H<.95;ren.setPixelRatio(q?(q===1?1.1:.8):Math.min(devicePixelRatio||1,tall?1.75:1.6));ren.setSize(W,H,false);cam.aspect=W/H;sky.size();pad();dirty=true;read()};
   const read=()=>{const b=root.getBoundingClientRect();const u=still?0:cl(-b.top/(b.height-H));let i=0;while(i<PATH.length-2&&u>=PATH[i+1][0])i++;const[a0,p0]=PATH[i],[a1,p1]=PATH[i+1];to=p0+(p1-p0)*(u-a0)/(a1-a0)};
   addEventListener('scroll',read,{passive:true});addEventListener('resize',size);addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5}},{passive:true});
   new IntersectionObserver(e=>seen=e[0].isIntersecting).observe(stage);
 
-  const TOP=60,C=new T.Vector3(0,TOP+4,0),MO=new T.Vector3(),tan=Math.tan(13*Math.PI/180),fit=(h,w)=>Math.max(h/2/tan,w/2/tan/cam.aspect);
+  const TOP=60,SP=.86,HW=24.5,C=new T.Vector3(0,TOP+4,0),MO=new T.Vector3(),tan=Math.tan(13*Math.PI/180),fit=(h,w)=>Math.max(h/2/tan,w/2/tan/cam.aspect);
   const v=new T.Vector3(),scr=(x,y,z)=>{v.set(x,y,z).project(cam);return[(v.x*.5+.5)*W,(.5-v.y*.5)*H,v.z<1]};
   const solTilt=new T.Vector3();
   function frame(now){
@@ -90,7 +92,7 @@ export function flight(root){
     const dt=Math.min(.05,Math.max(0,sec-lastSec));lastSec=sec;if(it<IN)it+=dt*(p>.015?7:1);const intro=it<IN;
     {const g=gup.g,big=tall?1.15:1.75,gu=ss(.585,.645,p),full=ss(.665,.70,p),go=ss(.755,.80,p);let gx,gy,gz=0,sc,rz=Math.sin(sec*1.7)*.05,ryy=0,op=0,sq=1;
       const w=tall?22:44,hx=(sec*1.5+(tall?5:13))%w-w/2;
-      if(p<.58){gx=hx;gy=(tall?13.4:6.9)+Math.sin(sec*1.3)*.25;gz=-1.6;sc=tall?.36:.46;
+      if(p<.58){gx=hx;gy=(tall?16.2:6.9)+Math.sin(sec*1.3)*.25;gz=-1.6;sc=tall?.5:.46;
         // chases the launch, then circles the rocket while it comes apart
         const ch=ss(.06,.15,p),ci=ss(.265,.34,p),bye=ss(.55,.58,p);gx=mix(gx,tall?-3.1:-8.6,ch);gy=mix(gy,lift*TOP+(tall?9:6.2)+Math.sin(sec*2.1)*.35,ch);gz=mix(gz,1.5,ch);sc=mix(sc,tall?.55:.8,ch);rz=mix(rz,.95+Math.sin(sec*2.3)*.12,ch);
         if(ci>0){const A0=sec*.55,R0=tall?1.75:3.1,ts=rockets[6].tall/2,wk=ss(.325,.585,p);gx=mix(gx,tall?Math.cos(A0)*.75-.45:Math.cos(A0)*R0,ci);gz=mix(gz,Math.sin(A0)*R0,ci);gy=mix(gy,TOP+4+mix(ts-2.2,-ts+2.4,wk)+Math.sin(sec*.9)*1.3,ci);sc=mix(sc,tall?.2:.42,ci);rz=mix(rz,Math.cos(sec*.9)*.22,ci);let h=-A0-Math.PI/2;h=((h%6.2832)+9.4248)%6.2832-3.1416;ryy=h*ci}
@@ -108,7 +110,7 @@ export function flight(root){
       bub.tick(dt)}
     // rockets
     const mid=TOP+4,push=ss(.27,.33,p)*(1-ss(.585,.62,p)),half=tan*fit(10.5,9)*cam.aspect;let show=mg<1;
-    for(const r of rockets){const lag=(Math.abs(r.x)+(r.key==='starship'?.8:0))*.38*(1-ex)*ss(.08,.15,p),y0=lift*TOP-lag*Math.min(1,lift*7),spread=(tall?.66:cl(cam.aspect/1.62,1,1.42))+ex*(tall?1.84:.75),X=r.x*spread+Math.sign(r.x)*push*(tall?4:Math.max(4,half+2.8-(r.x<0?4.8:4.1))),ry=ex*sec*.12+ex*r.x+(p>.2?0:0);const co=Math.cos(ry),si=Math.sin(ry);
+    for(const r of rockets){const lag=(Math.abs(r.x)+(r.key==='starship'?.8:0))*.38*(1-ex)*ss(.08,.15,p),y0=lift*TOP-lag*Math.min(1,lift*7),spread=(tall?SP:cl(cam.aspect/1.62,1,1.42))+ex*(tall?2.5-SP:.75),X=(tall?mix(r.px,r.x*2.5,ex):r.x*spread)+Math.sign(r.x)*push*(tall?4:Math.max(4,half+2.8-(r.x<0?4.8:4.1))),ry=ex*sec*.12+ex*r.x+(p>.2?0:0);const co=Math.cos(ry),si=Math.sin(ry);
       const shake=igni*(1-ex)*.012;
       for(const q of r.parts){const e=cl(ex*1.35-q.seed*.35);const ey=e*e*(3-2*e);let hx=mix(q.home.x,q.ex[0],ey),hz=mix(q.home.z,q.ex[2],ey),hy=mix(q.home.y+y0,q.ex[1]-r.tall/2+mid,ey);
         let x=X+hx*co+hz*si+Math.sin(sec*50+r.x)*shake,z=-hx*si+hz*co,y=hy+Math.cos(sec*43+r.x)*shake,s=1,rot=ry+ey*q.i*.5*Math.sin(sec*.2);
@@ -116,14 +118,14 @@ export function flight(root){
         if(intro){const t=cl((it-1.52-Math.abs(r.x)*.05-q.seed*.28)/.8);if(t<1){const k=1-Math.pow(1-t,2.6),u=1-k,arc=Math.sin(k*Math.PI);x=mix(MO.x,x,k);y=mix(MO.y,y,k)+arc*(3+q.seed*4);z=mix(MO.z,z,k)+arc*(2+q.seed*3);s=t<=0?.0001:mix(.12,1,k)*(1+.14*Math.sin(k*Math.PI));q.mesh.rotation.z=u*(q.seed-.5)*16;q.mesh.rotation.x=u*q.seed*12;rot+=u*8}}
         q.mesh.visible=show;q.mesh.position.set(x,y,z);q.mesh.rotation.y=rot;q.mesh.scale.setScalar(s)}
       r.X=X;r.y0=y0}
-    blast.update({sec,sm:p<.3?ss(.045,.21,p):0,fire:igni*(1-ss(.25,.29,p)),trail:ss(.10,.15,p)*(1-ss(.24,.285,p)),wide:tall?.66:cl(cam.aspect/1.62,1,1.42),low:q>0});
-    ground.visible=pads.visible=p<.3;pads.scale.x=tall?.66:cl(cam.aspect/1.62,1,1.42);
+    blast.update({sec,sm:p<.3?ss(.045,.21,p):0,fire:igni*(1-ss(.25,.29,p)),trail:ss(.10,.15,p)*(1-ss(.24,.285,p)),wide:tall?SP:cl(cam.aspect/1.62,1,1.42),low:q>0});
+    ground.visible=pads.visible=p<.3;pads.scale.x=tall?1:cl(cam.aspect/1.62,1,1.42);
     // Earth and fleet
     earth.visible=er>0;const pop=er*(1+.12*Math.sin(er*Math.PI));earth.position.set(mix(MO.x,C.x,Math.min(1,er*1.15)),C.y,0);if(er>=1||p>.755)earth.position.copy(C);earth.scale.setScalar(Math.max(.001,pop));earth.rotation.y=-.5+(p-.8)*4+Math.sin(sec*.06)*.35;sats.visible=er>.2&&so<.75;sats.position.copy(C);sats.material.uniforms.grow.value=ss(.745,.80,p);pk+=((pick>=0?1:0)-pk)*.12;sats.material.uniforms.pk.value=pk;
     solar.visible=so>0;solar.position.copy(C);if(so>0){solar.rotation.z=tall?-Math.PI/2:0;solar.rotation.x=0;const s=F*mix(.6,1,so);solar.scale.setScalar(s);for(const k in bodies)if(bodies[k].mesh)bodies[k].mesh.rotation.y=sec*(k==='sun'?.03:.12)}
     // camera
     sx+=(mx-sx)*.06;sy+=(my-sy)*.06;
-    const hero=[0,tall?6.1:5.3,tall?fit(27,12.2):fit(17.6,26.4)],climb=[0,lift*TOP+(tall?7.2:4.6),tall?fit(25,11):fit(17,24)];
+    const hd=tall?fit(27,HW):fit(17.6,26.4),hero=[0,tall?hd*2*tan*.226:5.3,hd],climb=[0,lift*TOP+(tall?7.2:4.6),tall?fit(25,15):fit(17,24)];
     const tallS=rockets[6].tall/2,walk=ss(.325,.585,p),partsK=[tall?1.05:0,mid+mix(tallS-2.2,-tallS+2.4,walk),tall?fit(10.5,5.2):fit(10.5,9)];
     const whole=[0,mid,tall?fit(26,13):fit(22,26)],orbit=[tall?0:-2.95,C.y+(tall?-3.5:0),tall?fit(13.6,8.6):fit(8.6,11)];
     let a=ss(.06,.2,p),x=mix(hero[0],climb[0],a),y=mix(hero[1],climb[1],a),d=mix(hero[2],climb[2],a);
@@ -141,7 +143,7 @@ export function flight(root){
     root.style.setProperty('--p',p.toFixed(4));root.classList.toggle('dark',(p>.17&&p<.285)||p>.635);root.classList.toggle('far',p>.9);
     for(const c of caps){const o=ss(c.a,c.a+.022,p)*(1-ss(c.b-.022,c.b,p));const f=c.a<=0?(1-ss(c.b-.03,c.b,p))*(c.e===titleEl||c.e.classList.contains('tagline')?1:said):o;c.e.style.opacity=f;c.e.style.visibility=f<.01?'hidden':'visible';c.e.style.setProperty('--o',f)}
     document.documentElement.classList.remove('wait');
-    const nm=(1-ss(.05,.085,p))*said;for(const n of names){const[X,Y]=scr(n.r.X,tall?(n.i%2?-1.05:-.4):-.42,0);n.e.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) translateX(-50%)`;n.e.style.opacity=nm;n.e.style.visibility=nm<.01||X<(tall?26:30)||X>W-30?'hidden':'visible'}
+    const nm=(1-ss(.05,.085,p))*said;for(const n of names){let[X,Y]=scr(n.r.X,tall?0:-.42,0);if(tall)X=Math.max(n.w+5,Math.min(W-n.w-5,X));n.e.style.transform=`translate(${X.toFixed(1)}px,${(Y+(tall?9+n.i%3*cl(W*.036,13.5,24):0)).toFixed(1)}px) translateX(-50%)`;n.e.style.opacity=nm;n.e.style.visibility=nm<.01||X<(tall?6:30)||X>W-(tall?6:30)?'hidden':'visible'}
     const tg=ss(.335,.36,p)*(1-ss(.585,.605,p));for(const g of tags){const m=g.p.mesh.position,[X,Y]=scr(m.x+(tall?.45:.62),m.y,m.z),o=tg*(1-ss(H*.27,H*.4,Math.abs(Y-H*(tall?.42:.52))));g.X=Math.min(X,W-(tall?218:0));g.Y=Y;g.o=o}{const L=tags.filter(g=>g.o>.02).sort((a,b)=>a.Y-b.Y),gap=tall?98:76;for(const g of L)g.y=g.Y;for(let n=0;n<6;n++)for(let i=1;i<L.length;i++){const d=gap-(L[i].y-L[i-1].y);if(d>0){L[i-1].y-=d/2;L[i].y+=d/2}}for(const g of tags){const v=g.o>.02;g.e.style.visibility=v?'visible':'hidden';if(!v)continue;const lw=tall?26:66,dy=g.Y-g.y;g.e.style.transform=`translate(${g.X.toFixed(1)}px,${g.y.toFixed(1)}px)`;g.e.style.opacity=g.o;g.e.style.setProperty('--ang',(-Math.atan2(dy,lw)*57.296).toFixed(1)+'deg');g.e.style.setProperty('--len',(Math.hypot(lw,dy)/lw).toFixed(3))}}
     const wo=ss(.94,.97,p);for(const w of worlds){const s=solar.scale.x;v.copy(w.b.pos).sub(bodies.earth.pos);if(tall)v.set(v.z?0+v.y:v.y,-v.x,v.z);const bx=C.x+(tall?0:v.x*s),by=C.y+(tall?v.y*s:0),bz=v.z*s,rr=w.b.r*s;const q=tall?scr(bx+rr+(w.e.dataset.world==='saturn'?.75*s:0),by,bz):scr(bx,by-rr*1.15-(w.e.dataset.world==='saturn'?.95*s:0),bz);w.e.style.transform=tall?`translate(${(q[0]+12).toFixed(1)}px,${q[1].toFixed(1)}px) translateY(-50%)`:`translate(${q[0].toFixed(1)}px,${(q[1]+8).toFixed(1)}px) translateX(-50%)`;w.e.style.opacity=wo;w.e.style.visibility=wo<.02?'hidden':'visible'}
   }
