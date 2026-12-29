@@ -1,4 +1,5 @@
 // The opening film. Scroll drives everything: line-up, launch, parts, merge, satellites, solar system.
+import {makeFloor} from './floor.js?v=1229g';
 import * as T from './vendor/three.module.min.js';
 import {buildRockets} from './rockets.js';
 import {makeSky} from './sky.js';
@@ -23,14 +24,15 @@ export function flight(root){
   const paint=new T.MeshPhysicalMaterial({vertexColors:true,roughness:.42,metalness:.08,clearcoat:.55,clearcoatRoughness:.28,side:T.DoubleSide,envMapIntensity:.55});
 
   const rockets=buildRockets(paint),all=[];
-  for(const r of rockets){for(const p of r.parts){scene.add(p.mesh);all.push(p);p.r=r}
+  const world=new T.Group();scene.add(world);
+  for(const r of rockets){for(const p of r.parts){world.add(p.mesh);all.push(p);p.r=r}
     r.X=r.x;r.y0=0}
 
 
-  const gup=makeGuppy(paint),bub=makeBubbles(innerWidth<700?44:80);scene.add(gup.g,bub.mesh);
+  const gup=makeGuppy(paint),bub=makeBubbles(innerWidth<700?44:80);world.add(gup.g);scene.add(bub.mesh);
 
   // ground
-  const ground=new T.Mesh(new T.BoxGeometry(400,40,60),new T.MeshBasicMaterial({color:'#4a0d1b'}));ground.position.set(0,-20,-20);scene.add(ground);
+  const ground=new T.Mesh(new T.BoxGeometry(400,40,60),new T.MeshBasicMaterial({color:'#4a0d1b'}));ground.position.set(0,-20,-20);const floor=makeFloor(ren,scene,world,key,{small:innerWidth<700,reach:17,shine:.3});
   const pads=new T.InstancedMesh(new T.BoxGeometry(1,.16,1),new T.MeshBasicMaterial({color:'#7a1a31'}),rockets.length),M=new T.Matrix4(),Q=new T.Quaternion(),A=new T.Vector3(),B=new T.Vector3();
   rockets.forEach((r,i)=>pads.setMatrixAt(i,M.compose(A.set(r.x,-.09,0),Q,B.set(r.key==='electron'?.5:1.25,1,1.6))));scene.add(pads);
 
@@ -137,7 +139,7 @@ export function flight(root){
     // sky
     const K=[[0,'dawn'],[.1,'dawn'],[.24,'climb'],[.31,'parts'],[.57,'parts'],[.625,'climb'],[.69,'merge'],[.77,'orbit'],[.86,'orbit'],[.95,'deep'],[1.01,'deep']];let i=0;while(i<K.length-2&&p>=K[i+1][0])i++;sky.mix(K[i][1],K[i+1][1],ss(K[i][0],K[i+1][0],p));
     sky.draw({t:sec,sun:1-ss(.09,.2,p),sunY:mix(tall?.40:.44,-.5,ss(.07,.2,p)),stars:ss(.7,.8,p),lift:p*5,mx:sx,my:sy});
-    ren.render(scene,cam);
+    floor.draw(cam,0,ground.visible?1:0);
     // words
     const said=intro?ss(2.7,3.4,it):1;if(intro||!settled){settled=!intro;const cx=W/2;letters.forEach((l,i)=>{const t=intro?cl((it-1.6-i*.055)/.65):1,k=1-Math.pow(1-t,3),u=1-k;l.e.style.transform=t>=1?'':`translate(${(u*(cx-l.x)).toFixed(1)}px,${(u*(H*.55-l.y)-Math.sin(k*Math.PI)*H*.08).toFixed(1)}px) rotate(${(u*(i%2?-260:220)).toFixed(0)}deg) scale(${(t<=0?0:k*(1+.35*Math.sin(k*Math.PI))).toFixed(3)})`})}
     root.style.setProperty('--p',p.toFixed(4));root.classList.toggle('dark',(p>.17&&p<.285)||p>.635);root.classList.toggle('far',p>.9);
@@ -151,6 +153,6 @@ export function flight(root){
   const measure=()=>{const b=stage.getBoundingClientRect();for(const l of letters){const t=l.e.style.transform;l.e.style.transform='';const q=l.e.getBoundingClientRect();l.x=q.left-b.left+q.width/2;l.y=q.top-b.top+q.height/2;l.e.style.transform=t}};
   titleEl.setAttribute('aria-label',titleEl.textContent.trim());for(const sp of titleEl.querySelectorAll('span')){const w=sp.textContent;sp.textContent='';sp.setAttribute('aria-hidden','true');for(const ch of w){const e=document.createElement('i');e.textContent=ch===' '?'\u00a0':ch;if(ch===' ')e.style.width='.3em';sp.append(e);letters.push({e,x:0,y:0})}}
   size();p=to;if(still||p>.04)it=IN;measure();document.fonts?.ready.then(measure);lastSec=performance.now()/1000;frame(performance.now());
-  let prev=0,slow=0;const loop=now=>{/* drop detail once or twice if this device is struggling */const dt=now-prev;prev=now;if(seen&&dt<400){slow=slow*.96+dt*.04;if(slow>30&&q<2){q++;slow=0;ren.setPixelRatio(q===1?1.1:.8);ren.setSize(W,H,false)}}const mv=Math.abs(to-p)>.00002;if(seen){p=mv?p+(to-p)*.11:to;if(!still||dirty){frame(now);dirty=false}}requestAnimationFrame(loop)};requestAnimationFrame(loop);
+  let prev=0,slow=0;const loop=now=>{/* drop detail once or twice if this device is struggling */const dt=now-prev;prev=now;if(seen&&dt<400){slow=slow*.96+dt*.04;if(slow>30&&q<2){q++;floor.mirror=false;slow=0;ren.setPixelRatio(q===1?1.1:.8);ren.setSize(W,H,false)}}const mv=Math.abs(to-p)>.00002;if(seen){p=mv?p+(to-p)*.11:to;if(!still||dirty){frame(now);dirty=false}}requestAnimationFrame(loop)};requestAnimationFrame(loop);
   globalThis.__flight={set:(x,i)=>{it=i??IN;p=to=x;lastSec=performance.now()/1000;frame(performance.now())}};
 }

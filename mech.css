@@ -21,3 +21,5 @@
 .biz .title{font-size:clamp(40px,10.4vw,190px)}
 .walkband{background:#ecd3ae;color:var(--ink);padding:clamp(56px,9vh,110px) clamp(20px,5vw,80px)}.walkband h2{font-size:clamp(36px,6vw,96px);line-height:.9}.walkband p{font-size:clamp(16px,1.3vw,20px);line-height:1.5;max-width:34em;margin:18px 0 26px}
 .biz .trade h3{hyphens:manual}
+.elec .flight,.elec .stage{background:#cfd8d4}.elec .rows p{color:#bfcac8}.elec .rows .o{-webkit-text-stroke-color:#bfcac8}
+.elec .title{font-size:clamp(40px,11vw,200px)}

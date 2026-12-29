@@ -1,7 +1,7 @@
 // The printed-ink sky: flat bands of colour that bend like contour lines. Used behind the rockets and at the top of every page.
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 export const palettes={
-  clinic:['#fdf2ee','#f8ddd6','#efc2ba','#e2a59d','#cb857f'],market:['#f8f4e3','#ebe6c8','#d6d4a8','#b9b985','#959662'],
+  clinic:['#fdf2ee','#f8ddd6','#efc2ba','#e2a59d','#cb857f'],volt:['#f6f3ea','#dfe3dd','#bfcac8','#94a9ab','#6b8488'],market:['#f8f4e3','#ebe6c8','#d6d4a8','#b9b985','#959662'],
   dawn:['#fbf3e4','#f4e5ce','#ebd3b4','#dfba99','#cf9a86'],
   garage:['#fbf4e2','#f3e6c6','#e8d3a4','#d9b981','#c89a63'],
   road:['#f6e3c3','#eac79a','#d99c78','#c4766a','#a8505a'],

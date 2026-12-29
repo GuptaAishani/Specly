@@ -1,9 +1,9 @@
 import {projectTabs} from './site.js';
 import {places,kinds,lookFor,sampleNames} from './tours-data.js';
-import {FIELDS,fieldOf} from './tours-more.js?v=1229d';
-import {roles} from './roles-data.js?v=1229c';
+import {FIELDS,fieldOf} from './tours-more.js?v=1229g';
+import {roles} from './roles-data.js?v=1229g';
 import {own,fits} from './ideas-data.js';
-import {isFree,isMember} from './access.js?v=1229d';
+import {isFree,isMember} from './access.js?v=1229g';
 // Project ideas are open for the free tour companies. The rest come with full access.
 const member=await isMember(),open=id=>member||isFree(id);
 const lock='<svg class="namelock" viewBox="0 0 12 14" width="13" height="15" role="img" aria-label="Full access"><path d="M3 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="1" y="6" width="10" height="7.5" rx="1.8" fill="currentColor"/></svg>';

@@ -2,11 +2,11 @@ import * as T from './vendor/three.module.min.js';
 import * as FX from './street-fx.js';
 import {makeGuppy,makeBubbles} from './guppy.js';
 await Promise.race([document.fonts.load('850 40px Anybody'),new Promise(r=>setTimeout(r,1800))]).catch(()=>{});
-import {FIELDS,fieldOf,tabs} from './tours-more.js?v=1229d';
-import {props} from './street-props.js?v=1229d';
+import {FIELDS,fieldOf,tabs} from './tours-more.js?v=1229g';
+import {props} from './street-props.js?v=1229g';
 // Which street: ?major=mech, bio or biz. A link to one place (#rivian) picks its own street. Aerospace is the default.
 const asked=new URLSearchParams(location.search).get('major'),FIELD=fieldOf(location.hash.slice(1))||(Object.hasOwn(FIELDS,asked||'')?asked:'aero'),{places,kinds,look:lookFor,street:STREET,name:FNAME}=FIELDS[FIELD],AERO=FIELD==='aero';
-import {account,isFree,canWalk,isMember} from './access.js?v=1229d';
+import {account,isFree,canWalk,isMember} from './access.js?v=1229g';
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const yt=id=>`https://www.youtube.com/watch?v=${id}`;
 // Videos play on the TV inside the tour. Only a Claude preview has to open YouTube instead.

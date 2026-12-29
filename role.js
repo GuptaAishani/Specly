@@ -1,5 +1,5 @@
 import {projectTabs} from './site.js';
-import {roles} from './roles-data.js?v=1229c';
+import {roles} from './roles-data.js?v=1229g';
 import {places,sampleNames} from './tours-data.js';
 import {own} from './ideas-data.js';
 import {isMember,FREE} from './access.js';
