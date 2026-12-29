@@ -75,7 +75,7 @@ h1,.cohead h1,.workspacehead h1{font-stretch:108%;text-wrap:balance}
 .brand:before,.membership-brand:before,.legal-brand:before,.auth-brand:before,.login-brand:before{content:"";display:inline-block;width:1.45em;height:.9em;margin-right:.16em;vertical-align:-.1em;background:url(./guppy.svg) center/contain no-repeat}
 .brand:hover:before{animation:wiggle .5s ease-in-out 2}@keyframes wiggle{25%{transform:rotate(-9deg) translateX(3px)}75%{transform:rotate(8deg)}}
 .brand,.membership-brand,.legal-brand,.auth-brand,.login-brand{white-space:nowrap}@media(max-width:650px){.membership-brand,.legal-brand,.auth-brand,.login-brand{font-size:20px!important}}
-.nolist .topright a[href="./internships.html"]:after{content:"";display:inline-block;width:10px;height:12px;margin-left:6px;vertical-align:-1px;position:static;background:currentColor;-webkit-mask:var(--lock) center/contain no-repeat;mask:var(--lock) center/contain no-repeat}:root{--lock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 14'%3E%3Cpath d='M3 6V4a3 3 0 0 1 6 0v2' fill='none' stroke='%23000' stroke-width='1.7'/%3E%3Crect x='1' y='6' width='10' height='7.5' rx='1.8'/%3E%3C/svg%3E")}[hidden]{display:none!important}
+.nolist .topright a[href^="./internships.html"]:after{content:"";display:inline-block;width:10px;height:12px;margin-left:6px;vertical-align:-1px;position:static;background:currentColor;-webkit-mask:var(--lock) center/contain no-repeat;mask:var(--lock) center/contain no-repeat}:root{--lock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 14'%3E%3Cpath d='M3 6V4a3 3 0 0 1 6 0v2' fill='none' stroke='%23000' stroke-width='1.7'/%3E%3Crect x='1' y='6' width='10' height='7.5' rx='1.8'/%3E%3C/svg%3E")}[hidden]{display:none!important}
 /* project studio */
 .cadbox{position:relative;height:clamp(300px,46vh,480px);background:repeating-radial-gradient(circle at 50% 60%,#f8eedd 0 70px,#f3e5cd 71px 140px)}.cadcanvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}.cadcanvas:active{cursor:grabbing}
 .cadnote{position:absolute;left:12px;right:12px;bottom:10px;pointer-events:none}.cadlegend{display:inline-block;background:#fffdf8e6;border-radius:14px;padding:8px 13px;font-size:14px;max-width:100%}.cadlegend i{display:block;height:10px;border-radius:9px;margin:6px 0 3px;min-width:200px}.cadlegend small{display:flex;justify-content:space-between}
@@ -110,7 +110,7 @@ h1,.cohead h1,.workspacehead h1{font-stretch:108%;text-wrap:balance}
 .cards+.sectionbar{margin-top:44px}.library-filter+.sectionbar{margin-top:26px}
 
 /* five links fit on a phone */
-@media(max-width:650px){.topright{gap:5px}.navlink,.topright .button.small.mem{font-size:13.5px!important}.nolist .topright a[href="./internships.html"]:after{margin-left:3px;width:9px}}
+@media(max-width:650px){.topright{gap:5px}.navlink,.topright .button.small.mem{font-size:13.5px!important}.nolist .topright a[href^="./internships.html"]:after{margin-left:3px;width:9px}}
 @media(max-width:375px){.topbar{padding-left:12px;padding-right:12px}.navlink,.topright .button.small.mem{font-size:12.5px!important}}
 @media(min-width:651px) and (max-width:900px){.topright{gap:14px}}
 

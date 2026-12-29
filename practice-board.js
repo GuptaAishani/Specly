@@ -2,7 +2,7 @@
 // snubber.ai: its home page and price guide. mechie.io: its home page. Re-check them now and then, and update CHECKED.
 import {DEAL_ON,DEAL,PLAN,usd} from './pricing.js?v=1228a';
 const CHECKED='December 28, 2026';
-const ROWS=[['Technical interview questions',1,1,1],['Worked solutions',1,1,1],['A drawing that moves with each step',1,0,0],['Engineering projects with CAD files',1,0,0],['Live aerospace internships',1,0,0],['3D company tours',1,0,0],['AI feedback on your answers',0,1,1],['Live practice (voice mocks or workshops)',0,1,1]];
+const ROWS=[['Technical interview questions',1,1,1],['Worked solutions',1,1,1],['A drawing that moves with each step',1,0,0],['Engineering projects with CAD files',1,0,0],['Live aerospace and mechanical internships',1,0,0],['3D company tours',1,0,0],['AI feedback on your answers',0,1,1],['Live practice (voice mocks or workshops)',0,1,1]];
 const NAMES=['guppyfish','snubber.ai','mechie.io'],score=NAMES.map((_,i)=>ROWS.reduce((a,r)=>a+r[i+1],0));
 const yes='<svg viewBox="0 0 24 24" role="img" aria-label="Yes"><circle cx="12" cy="12" r="12" fill="#7a1a31"/><path d="m6.5 12.5 3.6 3.6 7.4-8" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',no='<svg viewBox="0 0 24 24" role="img" aria-label="Not listed"><path d="M7 12h10" stroke="#a98d86" stroke-width="3" stroke-linecap="round"/></svg>';
 export const board=()=>`<section class="board" aria-labelledby="board-h"><h2 id="board-h">Most in one plan</h2><p>Interview sites give you interviews. guppyfish also gives you the projects, internships and tours that get you there.</p>

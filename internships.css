@@ -27,3 +27,9 @@
 @media(max-width:900px){#three{border-right:0;border-bottom:2px solid var(--ink)}#threeinfo{padding:20px 18px}}
 
 .teaser .tnote{margin-top:8px;font-weight:600}.teaser .tnote a{color:inherit;text-underline-offset:3px}
+
+/* major: the first choice, above the search */
+.majors{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}.majors button{font:800 clamp(17px,1.5vw,21px)/1 var(--caps);letter-spacing:-.02em;border:0;border-radius:20px;background:#fff;color:var(--ink);padding:16px 22px;min-height:56px;cursor:pointer}.majors button:hover{background:#ecd3ae}.majors button[aria-pressed=true]{background:#7a1a31;color:#fff}.majors span{font:600 15px var(--font);letter-spacing:0;margin-left:5px;opacity:.8}
+@media(max-width:560px){.majors{gap:6px}.majors button{flex:1 1 auto;padding:12px 11px;font-size:15px;min-height:52px;border-radius:16px}.majors span{display:block;margin:5px 0 0;font-size:13.5px}}
+.where{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0 0 12px}.where button{border:0;background:none;color:var(--ink);font:600 16px var(--font);min-height:44px;padding:0 2px;cursor:pointer;border-bottom:3px solid transparent}.where button:hover{border-color:#ecd3ae}.where button[aria-pressed=true]{font-weight:800;border-color:#7a1a31}.where span{opacity:.72;font-weight:500}
+@media(max-width:560px){.majors button{flex:1 1 44%}.where{gap:2px 14px}.where button{font-size:14.5px}}
