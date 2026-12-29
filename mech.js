@@ -1,7 +1,8 @@
 import './site.js';
-import {film} from './mfilm.js?v=1229a';
+import {film} from './mfilm.js?v=1229d';
 import {samples,sampleDiagram,evaluateSample} from './sample-engine.js';
 document.querySelectorAll('.topright a[href="./internships.html"]').forEach(a=>a.href='./internships.html?major=mech');
+document.querySelectorAll('.topright a[href="./tours.html"]').forEach(a=>a.href='./tours.html?major=mech');
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ease=x=>x*x*(3-2*x),mix=(a,b,t)=>a+(b-a)*t,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 // one choice, shown in the gears, the filter and the list

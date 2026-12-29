@@ -24,7 +24,8 @@ export function film(root,onPick){
   const names=$$('[data-machine]').map((e,i)=>({e,m:M[e.dataset.machine],i,w:0})),tags=$$('[data-part]').map(e=>({e,p:M.car.parts.filter(p=>p.tag===e.dataset.part)[{wheel:2,susp:1,brake:1}[e.dataset.part]||0]})),caps=$$('[data-in]').map(e=>({e,a:+e.dataset.in,b:+e.dataset.out})),titleEl=$('.title'),letters=[];
   const WIDE={turbine:[-11.3,-2.5,.80],digger:[-7.0,.2,1.06],car:[2.75,3.6,1.12],arm:[5.6,-.6,1.16],coaster:[9.7,-2.2,.86],leg:[-1.75,.6,1.12]},TALL={turbine:[-6.6,-5,1.02],digger:[-4.5,.4,.95],car:[-.3,4.4,1.18],arm:[4.7,.6,.98],coaster:[3.0,-5.5,1.0],leg:[-.6,-.4,1.0]};
   const IN=4.2;let it=0,W=1,H=1,tall=false,p=0,to=0,dirty=true,seen=true,mx=0,my=0,sx=0,sy=0,sec0=0,swim=0,nextB=1,dist=0,lod=0,pick=-1,settled=false;
-  const PATH=[[0,0],[.09,.055],[.27,.30],[.60,.56],[.78,.74],[1,.86]];
+  // [how far you scrolled, where the film is]. The parts and the gears each hold for a short scroll only, so the page never feels stuck.
+  const PATH=[[0,0],[.12,.055],[.365,.30],[.485,.375],[.60,.545],[.88,.74],[.925,.775],[1,.80]];
   const read=()=>{const b=root.getBoundingClientRect(),u=still?0:cl(-b.top/(b.height-H));let i=0;while(i<PATH.length-2&&u>=PATH[i+1][0])i++;const[a0,p0]=PATH[i],[a1,p1]=PATH[i+1];to=p0+(p1-p0)*(u-a0)/(a1-a0)};
   const size=()=>{W=stage.clientWidth;H=stage.clientHeight;tall=W/H<.95;ren.setPixelRatio(lod?(lod===1?1.1:.8):Math.min(devicePixelRatio||1,tall?1.75:1.6));ren.setSize(W,H,false);cam.aspect=W/H;sky.size();for(const n of names)n.w=n.e.offsetWidth/2;
     gears.forEach((o,i)=>{const c=tall?i%2:i%3,r=tall?i/2|0:i/3|0;o.x=(c-(tall?.5:1))*2*R;o.z=(r-(tall?1:.5))*2*R;o.odd=(c+r)%2;o.g.position.set(o.x,0,o.z)});dirty=true;read()};
@@ -79,6 +80,6 @@ export function film(root,onPick){
   const measure=()=>{const b=stage.getBoundingClientRect();for(const l of letters){const t=l.e.style.transform;l.e.style.transform='';const r=l.e.getBoundingClientRect();l.x=r.left-b.left+r.width/2;l.y=r.top-b.top+r.height/2;l.e.style.transform=t}};
   titleEl.setAttribute('aria-label',titleEl.textContent.trim());for(const sp of titleEl.querySelectorAll('span')){const w=sp.textContent;sp.textContent='';sp.setAttribute('aria-hidden','true');for(const ch of w){const e=document.createElement('i');e.textContent=ch===' '?'\u00a0':ch;if(ch===' ')e.style.width='.3em';sp.append(e);letters.push({e,x:0,y:0})}}
   size();p=to;if(still||p>.04)it=IN;measure();document.fonts?.ready.then(()=>{measure();size()});sec0=performance.now()/1000;frame(performance.now());
-  let prev=0,slow=0;const loop=now=>{const dt=now-prev;prev=now;if(seen&&dt<400){slow=slow*.96+dt*.04;if(slow>30&&lod<2){lod++;slow=0;size()}}if(seen){p=Math.abs(to-p)>.00002?p+(to-p)*.11:to;if(!still||dirty){frame(now);dirty=false}}requestAnimationFrame(loop)};requestAnimationFrame(loop);
+  let prev=0,slow=0;const loop=now=>{const dt=now-prev;prev=now;if(seen&&dt<400){slow=slow*.96+dt*.04;if(slow>30&&lod<2){lod++;slow=0;size()}}if(seen){p=Math.abs(to-p)>.00002?p+(to-p)*(1-Math.exp(-Math.min(100,dt)/85)):to;if(!still||dirty){frame(now);dirty=false}}requestAnimationFrame(loop)};requestAnimationFrame(loop);
   globalThis.__film={set:(x,i,k)=>{it=i??IN;p=to=x;if(k!=null)pick=k;sec0=performance.now()/1000;for(let j=0;j<(k!=null?40:1);j++)frame(performance.now())}}
 }

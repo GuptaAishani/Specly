@@ -2,17 +2,23 @@ import * as T from './vendor/three.module.min.js';
 import * as FX from './street-fx.js';
 import {makeGuppy,makeBubbles} from './guppy.js';
 await Promise.race([document.fonts.load('850 40px Anybody'),new Promise(r=>setTimeout(r,1800))]).catch(()=>{});
-import {places,kinds,lookFor} from './tours-data.js';
-import {account,FREE,canWalk,isMember} from './access.js';
+import {FIELDS,fieldOf,tabs} from './tours-more.js?v=1229d';
+import {props} from './street-props.js?v=1229d';
+// Which street: ?major=mech, bio or biz. A link to one place (#rivian) picks its own street. Aerospace is the default.
+const asked=new URLSearchParams(location.search).get('major'),FIELD=fieldOf(location.hash.slice(1))||(Object.hasOwn(FIELDS,asked||'')?asked:'aero'),{places,kinds,look:lookFor,street:STREET,name:FNAME}=FIELDS[FIELD],AERO=FIELD==='aero';
+import {account,isFree,canWalk,isMember} from './access.js?v=1229d';
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const yt=id=>`https://www.youtube.com/watch?v=${id}`;
 // Videos play on the TV inside the tour. Only a Claude preview has to open YouTube instead.
 const canEmbed=!/claude|usercontent/.test(location.hostname);
+const FREE=places.filter(p=>isFree(p.id)).map(p=>p.id);
+document.querySelectorAll('[data-fields]').forEach(e=>e.innerHTML=tabs(FIELD));
+if(!AERO){document.title=`${FNAME} company tours | guppyfish`;const h=document.querySelector('#start h1 em');if(h)h.textContent=`${FNAME.toLowerCase()} companies`;const w=document.querySelector('#start>p');if(w&&!/open to you/.test(w.textContent))w.textContent=`${places.find(p=>isFree(p.id)).name} is free to walk. You just need a free account. No card, no payment.`;document.querySelector('#world').setAttribute('aria-label',`3D street of ${FNAME.toLowerCase()} companies`);document.querySelectorAll('.missing').forEach(e=>e.remove())}
 let member=false;isMember().then(m=>{member=m;if(m)document.body.classList.add('is-member')});
 const tag=p=>FREE.includes(p.id)?'<b class="freetag">Free</b>':'<b class="studiotag">Full access</b>';
 let seen=[];try{seen=JSON.parse(localStorage.getItem('specly-tour-stamps')||'[]')}catch{}
 const stamp=id=>{if(!seen.includes(id)){seen.push(id);try{localStorage.setItem('specly-tour-stamps',JSON.stringify(seen))}catch{}}count()};
-const count=()=>$('#stamps').textContent=`${seen.length} of ${places.length} visited`;
+const count=()=>$('#stamps').textContent=`${seen.filter(i=>places.some(p=>p.id===i)).length} of ${places.length} visited`;
 
 /* ---------- the list under the street ---------- */
 $('#groups').innerHTML=Object.entries(kinds).map(([k,label])=>`<div class="group"><h3>${label}</h3><div>${places.filter(p=>p.kind===k).map(p=>`<div class="place"><strong>${esc(p.name)} ${tag(p)}</strong><span>${esc(p.what)}, ${esc(p.where)}</span><div class="acts"><button class="button small" data-visit="${p.id}">Walk in</button><a class="button small" href="./company.html?c=${p.id}#projects">Explore projects</a></div><div class="vids">${p.videos.map(([id,t])=>`<a href="${yt(id)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}${p.link?`<a href="${p.link[0]}" target="_blank" rel="noopener">${esc(p.link[1])}</a>`:''}</div></div>`).join('')}</div></div>`).join('');
@@ -57,6 +63,7 @@ function module(){const b=cyl(1.9,1.9,7,M.white,0,2.9);b.rotation.x=Math.PI/2;co
 function drone(){const g=grp(box(1.1,.5,2.2,M.ink,0,0,0),box(.7,.3,1.2,M.hi,0,.35,0));for(const x of[-1,1])for(const z of[-1,1]){const a=box(.16,.14,2.4,M.steel,x*.95,.1,z*1.1);a.rotation.y=x*z*.75;g.add(a,cyl(.16,.2,.5,M.ink,x*1.8,.3,z*1.95));const p=box(2.1,.03,.16,M.white,x*1.8,.58,z*1.95);p.userData.spin=x*16;p.userData.axis='y';g.add(p)}g.position.y=3.2;g.userData.bob=1;return grp(g,cyl(1.6,1.6,.2,M.hi,0,.1))}
 function rover(){const g=grp(box(2.2,.5,2.8,M.white,0,1.5,0),box(1.5,.12,1.5,M.gold,0,1.82,.4),cyl(.09,.09,1.7,M.white,-.6,2.6,-1),box(.8,.34,.34,M.white,-.6,3.5,-1),box(.16,.16,.06,M.ink,-.8,3.5,-1.2),box(.16,.16,.06,M.ink,-.4,3.5,-1.2));for(const x of[-1.4,1.4])for(const z of[-1.4,0,1.4]){const w=cyl(.5,.5,.42,M.ink,x,.5,z,18);w.rotation.z=Math.PI/2;g.add(w)}g.scale.setScalar(1.35);return g}
 const model={rocket:()=>rocket(),station:()=>module(),satellite:()=>sat(),aircraft:()=>plane(.62),engine:()=>jetEngine(),drone:()=>drone(),nasa:()=>rocket(32,1.8)};
+const P=AERO?null:props({box,cyl,lathe,grp,M});if(P)Object.assign(model,P.model);
 
 /* ---------- outside: the street at dusk ---------- */
 const street=new T.Scene();street.fog=new T.Fog(0xc98a72,45,300);street.environment=skyEnv;street.environmentIntensity=.62;
@@ -74,7 +81,7 @@ const doors=[],spots={},spinners=[],bobbers=[],hit=[];
 const track=o=>o.traverse(c=>{if(c.userData.spin)spinners.push(c);if(c.userData.bob)bobbers.push(c)});
 const wallT=FX.wallTextures(),tones=[0xead9c0,0x6d1a2e,0xbf6a45,0xf6ecdd,0x96505b,0xd0a76f].map(c=>new T.MeshStandardMaterial({color:c,...wallT})),rooms=FX.windows(3.5,3.05),shop=FX.windows(5,3.5,2.5,1.75),lobby=FX.windows(5.8,4.7,2.9,2.35);
 const trunk=mat(0x4a3024,{roughness:.95});
-places.forEach((p,i)=>{const free=FREE.includes(p.id),side=i%2?1:-1,z=-Math.floor(i/2)*GAP-14,g=new T.Group(),tone=tones[(i*5+(i>>2))%tones.length],h={rocket:14,nasa:20,aircraft:10,station:10,satellite:8.5,engine:9,drone:7.5}[p.kind]+(i%3),W=24,D=20;
+places.forEach((p,i)=>{const free=FREE.includes(p.id),side=i%2?1:-1,z=-Math.floor(i/2)*GAP-14,g=new T.Group(),tone=tones[(i*5+(i>>2))%tones.length],h={rocket:14,nasa:20,aircraft:10,station:10,satellite:8.5,engine:9,drone:7.5,...P?.heights}[p.kind]+(i%3),W=24,D=20;
   g.add(box(W,h,D,tone,0,h/2,-D/2),box(W+.8,.6,D+.8,M.ink,0,h+.2,-D/2));
   if(p.kind==='aircraft'||p.kind==='station'){const r=cyl(W/2,W/2,D,tone,0,h,-D/2,40);r.rotation.x=Math.PI/2;r.scale.z=.34;g.add(r)}
   const keep=o=>(o.userData.keep=1,o);
@@ -94,8 +101,8 @@ places.forEach((p,i)=>{const free=FREE.includes(p.id),side=i%2?1:-1,z=-Math.floo
 {const L=new T.Group();for(let i=0;i<len/GAP*2+4;i++){const s=i%2?1:-1,z=-Math.floor(i/2)*GAP+1;L.add(cyl(.08,.15,6.4,M.ink,s*7.6,3.2,z,10),cyl(.24,.28,.5,M.ink,s*7.6,.3,z,12),box(1.9,.1,.16,M.ink,s*6.8,6.38,z),box(1.15,.12,.36,M.ink,s*6.3,6.34,z),box(1,.05,.26,M.warm,s*6.3,6.26,z));lamps.push([s*6.3,6.2,z,2.7,0])}street.add(L);FX.bake(L)}
 // in this scene a building's own +x points along the street, so a tree at local x sits at z + side*x
 const tufts=[];places.forEach((p,i)=>{const side=i%2?1:-1,z=-Math.floor(i/2)*GAP-14,k=small?330:760;const a=side<0?[-16.7,-15.7]:[15.7,16.7],c=side<0?[-8.5,-7.15]:[7.15,8.5];const g1=FX.grass([[...a,z-14.6,z-3.9],[...a,z+3.9,z+14.6]],k),g2=FX.grass([[...c,z-14.6,z-3.4],[...c,z+3.4,z+14.6]],k);tufts.push(g1,g2);blocks.push([g1,z,small?62:95],[g2,z,small?62:95]);const f=FX.leaves(trees.filter(t=>Math.abs(t[2]-z)<15&&Math.sign(t[0])===side),small?150:330);blocks.push([f,z,170]);street.add(g1,g2,f)});
-street.add(FX.steam(pads),FX.glows(lamps),FX.shafts(Math.floor(len/GAP),GAP));
-const beams=FX.rays(),jet=FX.jets(M.white),far=(()=>{const q=rocket(40,2.4);FX.bake(q);q.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.fog=false}});return FX.launch(q)})();street.add(beams,jet,far);
+street.add(FX.steam(pads.length?pads:[[0,-60,0]]),FX.glows(lamps),FX.shafts(Math.floor(len/GAP),GAP));
+const beams=FX.rays(),jet=FX.jets(M.white),far=(()=>{const q=rocket(40,2.4);FX.bake(q);q.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.fog=false}});return FX.launch(q)})();street.add(beams,jet,far);if(!AERO)jet.visible=far.visible=false;
 // mirror for the wet road: the same street seen from under the ground
 const mirror=new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType}),mcam=new T.PerspectiveCamera();mcam.rotation.order='YXZ';let detail=2,tick=0,shadeZ=1e9;
 function reflect(){mcam.fov=cam.fov;mcam.aspect=cam.aspect;mcam.near=.15;mcam.far=1500;mcam.updateProjectionMatrix();mcam.position.set(cam.position.x,-cam.position.y,cam.position.z);mcam.rotation.set(-cam.rotation.x,cam.rotation.y,-cam.rotation.z);
@@ -104,7 +111,7 @@ function live(now){FX.time.value=calm?12:now/1000%5000;const t=FX.time.value;sky
   if(Math.abs(shadeZ-pos.z)>9){shadeZ=pos.z;const z=shadeZ-26;sun.target.position.set(0,0,z);sun.position.set(-46,58,z-92);sun.target.updateMatrixWorld();renderer.shadowMap.needsUpdate=true}
   for(const[o,z,d]of blocks){const k=cam.position.z-z;o.visible=k<(detail<0?d<100?0:d*.6:d)&&k>-60}
   rd.u.mir.value=detail>0?1:0;if(detail>1||detail&&tick++%2)reflect()}
-{const arch=grp(box(.8,9,.8,M.ink,-8,4.5,0),box(.8,9,.8,M.ink,8,4.5,0));const s=sign(17.4,3,(x,w,h)=>{x.fillStyle='#dfbf96';x.fillRect(0,0,w,h);x.fillStyle='#3a0a17';x.textAlign='center';x.textBaseline='middle';fit(x,'Aerospace Avenue',SER,w-120,230);x.fillText('Aerospace Avenue',w/2,h/2+8)},70);s.position.set(0,9,.45);arch.add(s,box(17.4,3,.5,M.ink,0,9,.1));arch.position.z=6;arch.traverse(o=>{if(o.isMesh)o.castShadow=true});street.add(arch)}
+{const arch=grp(box(.8,9,.8,M.ink,-8,4.5,0),box(.8,9,.8,M.ink,8,4.5,0));const s=sign(17.4,3,(x,w,h)=>{x.fillStyle='#dfbf96';x.fillRect(0,0,w,h);x.fillStyle='#3a0a17';x.textAlign='center';x.textBaseline='middle';fit(x,STREET,SER,w-120,230);x.fillText(STREET,w/2,h/2+8)},70);s.position.set(0,9,.45);arch.add(s,box(17.4,3,.5,M.ink,0,9,.1));arch.position.z=6;arch.traverse(o=>{if(o.isMesh)o.castShadow=true});street.add(arch)}
 
 /* ---------- inside: a hall built for whichever company you enter ---------- */
 let hall=null,screens=[];
@@ -117,7 +124,7 @@ function buildHall(p){
   for(let z=8;z>-L;z-=6){s.add(box(26,.45,.45,M.ink,0,H-.6,z),box(8,.1,.5,M.warm,4,H-.95,z),box(8,.1,.5,M.warm,-7,H-.95,z));const b=cyl(.07,.07,26,M.steel,0,H-1.7,z,6);b.rotation.z=Math.PI/2;s.add(b)}
   const crane=grp(box(24,.9,1.1,M.hi,0,H-2.4,0),box(1.4,1,1.5,M.red,-7,H-3.2,0),cyl(.03,.03,2,M.ink,-7,H-4.6,0,6));crane.userData.crane=L;s.add(crane);
   const welcome=sign(11,4.2,(x,w,h)=>{x.fillStyle='#dfbf96';x.fillRect(0,0,w,h);x.fillStyle='#3a0a17';x.textBaseline='alphabetic';fit(x,'Welcome to',SER,w,120);x.fillText('Welcome to',56,150);fit(x,p.name,CAPS,w-110,130);x.fillText(p.name,56,290);x.font='600 40px "Instrument Sans", Arial';x.fillText(p.what,58,366)},100);welcome.position.set(12.7,4.3,-4);welcome.rotation.y=-Math.PI/2;s.add(welcome);
-  const items={rocket:[()=>{const r=rocket(20,1.7);r.rotation.x=-Math.PI/2;r.position.set(0,2.9,11);return grp(r,box(4.6,1.3,.5,M.hi,0,.65,6),box(4.6,1.3,.5,M.hi,0,.65,-3))},engine,()=>rocket(9.6,1)],station:[module,sat,rover],satellite:[sat,()=>{const g=sat();g.scale.setScalar(1.25);return g},engine],aircraft:[()=>{const g=plane(.78);return g},jetEngine,()=>plane(.62)],engine:[engine,jetEngine,engine],drone:[drone,()=>{const d=drone();d.scale.setScalar(1.5);return d},jetEngine],nasa:[rover,engine,()=>rocket(9.6,1.1)]}[p.kind];
+  const items={rocket:[()=>{const r=rocket(20,1.7);r.rotation.x=-Math.PI/2;r.position.set(0,2.9,11);return grp(r,box(4.6,1.3,.5,M.hi,0,.65,6),box(4.6,1.3,.5,M.hi,0,.65,-3))},engine,()=>rocket(9.6,1)],station:[module,sat,rover],satellite:[sat,()=>{const g=sat();g.scale.setScalar(1.25);return g},engine],aircraft:[()=>{const g=plane(.78);return g},jetEngine,()=>plane(.62)],engine:[engine,jetEngine,engine],drone:[drone,()=>{const d=drone();d.scale.setScalar(1.5);return d},jetEngine],nasa:[rover,engine,()=>rocket(9.6,1.1)],...P?.items}[p.kind];
   screens=[];for(let i=0;i<n;i++){const z=-20-i*20,v=p.videos[i],W=12.8,h=7.2;
     s.add(box(.5,h+.7,W+.7,M.ink,12.75,5.1,z));const sc=sign(W,h,(x,w,hh)=>{x.fillStyle='#3a0a17';x.fillRect(0,0,w,hh);x.fillStyle='#dfbf96';x.beginPath();x.arc(w/2,hh*.36,76,0,7);x.fill();x.fillStyle='#3a0a17';x.beginPath();x.moveTo(w/2-22,hh*.36-36);x.lineTo(w/2+42,hh*.36);x.lineTo(w/2-22,hh*.36+36);x.fill();x.fillStyle='#fff';x.textAlign='center';const t=v?v[1]:p.link[1];x.font=SER.replace('$',74);wrap(x,t,w-160).forEach((l,j)=>x.fillText(l,w/2,hh*.68+j*78))},90);sc.position.set(12.45,5.1,z);sc.rotation.y=-Math.PI/2;sc.userData.film=i;s.add(sc);screens.push({mesh:sc,z,W,h,video:v});
     const it=items[i%items.length]();it.position.x+=-7.4;it.position.z+=z+1;if(p.kind==='rocket'&&i===0)it.position.y=0;s.add(it);track(it);s.add(flat(8.6,11,new T.MeshBasicMaterial({color:0,transparent:true,opacity:.13}),-7.4,.02,z))}
@@ -161,7 +168,7 @@ async function enter(id){if(!await allowed())return;if(busy)return;const p=place
   await fly({p:[s.side*(front+8),3,s.z+s.side*.6],y:-s.side*Math.PI/2+.06,t:.03,ease:glide},4300);s.want=0;hall.userData.back.visible=true;hallCard();busy=false}
 function hallCard(){const p=here,n=hall.userData.n;if(stop===0)return card(`<h2>${esc(p.name)}</h2><p class="where">${esc(p.where)}</p><p>${esc(p.note)}</p><h3 style="margin-top:12px">Look for</h3><ul>${lookFor[p.kind].map(x=>`<li>${x}</li>`).join('')}</ul><div class="row"><button class="button primary" data-next>Start the tour</button></div>`);
   if(stop<=n){const v=p.videos[stop-1];return card(`<h3>${p.videos.length>1?`Stop ${stop} of ${n}`:'The tour'}</h3><p>${esc(v?v[1]:p.link[1])}</p><div class="row">${v?`<button class="button rbf" data-play="${stop-1}">Play tour</button>`:`<a class="button rbf" href="${p.link[0]}" target="_blank" rel="noopener">${esc(p.link[1])}</a>`}<button class="button" data-next>${stop<n?'Next stop':'Finish'}</button></div>`,true)}
-  card(`<h2>Your turn</h2><p>You saw how ${esc(p.name)} does it. Now build something that fits. There are four project ideas for this place.</p><div class="row"><a class="button rbf" href="./company.html?c=${p.id}#projects">Explore projects</a><button class="button" data-out>Visit another</button></div>`)}
+  card(`<h2>Your turn</h2><p>You saw how ${esc(p.name)} does it. Now build something that fits. There are ${AERO?'four':'three'} project ideas for this place.</p><div class="row"><a class="button rbf" href="./company.html?c=${p.id}#projects">Explore projects</a><button class="button" data-out>Visit another</button></div>`)}
 const filmDist=s=>{const hf=2*Math.atan(Math.tan(cam.fov*Math.PI/360)*cam.aspect);return Math.min(23,Math.max(s.W/2/Math.tan(hf/2)*1.06,s.h/2/Math.tan(cam.fov*Math.PI/360)*1.5))};
 async function next(d=1){if(busy||mode!=='hall')return;const n=hall.userData.n,t=Math.max(0,Math.min(n+1,stop+d));if(t===stop)return;busy=true;closeFilm();card('');stop=t;
   if(stop===0)await fly({p:[.6,3,7],y:.06,t:.03},1300);
@@ -181,7 +188,7 @@ function begin(){if(started)return;started=true;$('#start').classList.add('off')
 /* ---------- controls ---------- */
 const walk=v=>{if(flying||busy)return;if(mode==='street')vel+=v;else if(Math.abs(v)>.02&&performance.now()-(walk.t||0)>900){walk.t=performance.now();next(v>0?1:-1)}};
 // Walking the street needs a free account. No payment.
-async function allowed(){if((await account()).signedIn)return true;const s=$('#start');s.classList.remove('off');s.innerHTML=`<h1>Make a free account<br><em>to walk in</em></h1><p>No card. No payment. Five company tours are free to keep.</p><a class="button rbf big" href="./login.html?mode=signup&next=tours">Create my free account</a><small>Already have one? <a href="./login.html?next=tours">Sign in</a></small>`;s.querySelector('a').focus({preventScroll:true});world.scrollIntoView({block:'start'});return false}
+async function allowed(){if((await account()).signedIn)return true;const s=$('#start');s.classList.remove('off');s.innerHTML=`<h1>Make a free account<br><em>to walk in</em></h1><p>No card. No payment. Your free tours are yours to keep.</p><a class="button rbf big" href="./login.html?mode=signup&next=tours">Create my free account</a><small>Already have one? <a href="./login.html?next=tours">Sign in</a></small>`;s.querySelector('a').focus({preventScroll:true});world.scrollIntoView({block:'start'});return false}
 $('#go').onclick=async()=>{if(!await allowed())return;begin();busy=true;kick=calm?0:-24;await fly({p:[0,2.6,-9],y:0,t:.05},2200);busy=false};
 world.addEventListener('wheel',e=>{if(!started||e.ctrlKey)return;if(mode==='street'&&pos.z<-len+GAP-8&&e.deltaY>0)return;e.preventDefault();walk(e.deltaY*.0011)},{passive:false});
 let drag=null;canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,m:0};canvas.setPointerCapture(e.pointerId)});

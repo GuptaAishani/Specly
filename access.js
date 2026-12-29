@@ -19,4 +19,7 @@ export const account=()=>asked??=(async()=>{
   }catch(e){console.warn('Could not check the account',e);return none}
 })();
 export const isMember=async()=>['trialing','active'].includes((await account()).status);
-export const canWalk=async id=>FREE.includes(id)||await isMember();
+// One free walk-through on each of the other streets (ids come from tours-more.js).
+export const FREE_MORE=['rivian','intuitive','nyse'];
+export const isFree=id=>FREE.includes(id)||FREE_MORE.includes(id);
+export const canWalk=async id=>isFree(id)||await isMember();

@@ -26,3 +26,6 @@
 .veil p{text-wrap:balance}.veil small a{color:#fff;font-weight:700}
 .button:disabled{opacity:.75;cursor:progress}
 .veil p{font-weight:600;text-shadow:0 1px 10px #26070e,0 0 3px #26070e}
+
+.fieldtabs{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;padding:4px;border-radius:26px;background:#fffaf0;width:max-content;max-width:100%}.fieldtabs a{font:700 15px/1 var(--font);color:#3a0a17;text-decoration:none;padding:13px 17px;border-radius:99px;white-space:nowrap}.fieldtabs a:hover{background:#ecd3ae}.fieldtabs a[aria-current]{background:#7a1a31;color:#fff}.off .fieldtabs{pointer-events:none}#list .fieldtabs{margin:0 0 34px;justify-content:flex-start}
+@media(max-width:560px){.fieldtabs{display:grid;grid-template-columns:1fr 1fr;width:min(320px,100%)}.fieldtabs a{text-align:center;padding:14px 8px}}
