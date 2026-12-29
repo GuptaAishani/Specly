@@ -1,5 +1,5 @@
 import './site.js';
-import {flight} from './flight.js?v=1229g';
+import {flight} from './flight.js?v=1229k';
 import {samples,sampleDiagram,evaluateSample} from './sample-engine.js';
 // Old links and sign-in emails that land here still work.
 if(/sample=|access_token|code=|type=recovery/.test(location.search+location.hash))location.replace((/sample=/.test(location.search)?'./projects.html':'./login.html')+location.search+location.hash);

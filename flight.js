@@ -78,7 +78,9 @@ export function flight(root){
   const hand=$('.fleet');hand?.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,off=pick===i;pick=off?-1:i;if(!off)sats.material.uniforms.pick.value=i;hand.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b&&!off))});
   {const w=rockets.map(r=>{let a=9,b=-9;for(const q of r.parts){q.mesh.geometry.computeBoundingBox();const k=q.mesh.geometry.boundingBox;a=Math.min(a,q.home.x+k.min.x);b=Math.max(b,q.home.x+k.max.x)}return[a,b]}),sum=w.reduce((s,[a,b])=>s+b-a,0),gap=(24.5-1.5-sum)/(rockets.length-1);let x=-11.5;rockets.forEach((r,i)=>{r.px=x-w[i][0];x+=w[i][1]-w[i][0]+gap})}
   const pad=()=>{rockets.forEach((r,i)=>pads.setMatrixAt(i,M.compose(A.set(tall?r.px:r.x,-.09,0),Q.identity(),B.set(r.key==='electron'?.5:1.25,1,1.6))));pads.instanceMatrix.needsUpdate=true;for(const n of names)n.w=n.e.offsetWidth/2};
-  const size=()=>{W=stage.clientWidth;H=stage.clientHeight;tall=W/H<.95;ren.setPixelRatio(q?(q===1?1.1:.8):Math.min(devicePixelRatio||1,tall?1.75:1.6));ren.setSize(W,H,false);cam.aspect=W/H;sky.size();pad();dirty=true;read()};
+  // on a phone the last picture fits between the menu and the words, whatever the screen height
+  let rm={mid:.3,high:.4};const room=()=>{const b=root.querySelector('.topbar')?.offsetHeight||66,c=root.querySelector('.cap.orbit').offsetTop||H*.55;return{mid:(b+c)/2/H,high:Math.max(.12,(c-b-14)/H)}};
+  const size=()=>{W=stage.clientWidth;H=stage.clientHeight;tall=W/H<.95;ren.setPixelRatio(q?(q===1?1.1:.8):Math.min(devicePixelRatio||1,tall?1.75:1.6));ren.setSize(W,H,false);cam.aspect=W/H;sky.size();pad();rm=room();dirty=true;read()};
   const read=()=>{const b=root.getBoundingClientRect();const u=still?0:cl(-b.top/(b.height-H));let i=0;while(i<PATH.length-2&&u>=PATH[i+1][0])i++;const[a0,p0]=PATH[i],[a1,p1]=PATH[i+1];to=p0+(p1-p0)*(u-a0)/(a1-a0)};
   addEventListener('scroll',read,{passive:true});addEventListener('resize',size);addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5}},{passive:true});
   new IntersectionObserver(e=>seen=e[0].isIntersecting).observe(stage);
@@ -129,7 +131,7 @@ export function flight(root){
     sx+=(mx-sx)*.06;sy+=(my-sy)*.06;
     const hd=tall?fit(27,HW):fit(17.6,26.4),hero=[0,tall?hd*2*tan*.226:5.3,hd],climb=[0,lift*TOP+(tall?7.2:4.6),tall?fit(25,15):fit(17,24)];
     const tallS=rockets[6].tall/2,walk=ss(.325,.585,p),partsK=[tall?1.05:0,mid+mix(tallS-2.2,-tallS+2.4,walk),tall?fit(10.5,5.2):fit(10.5,9)];
-    const whole=[0,mid,tall?fit(26,13):fit(22,26)],orbit=[tall?0:-2.95,C.y+(tall?-3.5:0),tall?fit(13.6,8.6):fit(8.6,11)];
+    const whole=[0,mid,tall?fit(26,13):fit(22,26)],oD=tall?Math.max(fit(13.6,8.6),6.7/rm.high/2/tan):fit(8.6,11),orbit=[tall?0:-2.95,C.y-(tall?(.5-rm.mid)*2*tan*oD:0),oD];
     let a=ss(.06,.2,p),x=mix(hero[0],climb[0],a),y=mix(hero[1],climb[1],a),d=mix(hero[2],climb[2],a);
     for(const[k,g]of[[partsK,ss(.265,.345,p)],[whole,ss(.585,.64,p)],[orbit,ss(.70,.775,p)]]){x=mix(x,k[0],g);y=mix(y,k[1],g);d=Math.exp(mix(Math.log(d),Math.log(k[2]),g))}
     let el=0;if(so>0){const c=(tall?14.8:14.4)-12,sD=(tall?fit(33,13):fit(16,35.5))*F;d=Math.exp(mix(Math.log(d),Math.log(sD),so));const off=c*F*so;x=mix(x,tall?0:c*F,so);y=mix(y,C.y+(tall?-c*F:-.4*F),so);el=so*.42}
@@ -143,7 +145,7 @@ export function flight(root){
     // words
     const said=intro?ss(2.7,3.4,it):1;if(intro||!settled){settled=!intro;const cx=W/2;letters.forEach((l,i)=>{const t=intro?cl((it-1.6-i*.055)/.65):1,k=1-Math.pow(1-t,3),u=1-k;l.e.style.transform=t>=1?'':`translate(${(u*(cx-l.x)).toFixed(1)}px,${(u*(H*.55-l.y)-Math.sin(k*Math.PI)*H*.08).toFixed(1)}px) rotate(${(u*(i%2?-260:220)).toFixed(0)}deg) scale(${(t<=0?0:k*(1+.35*Math.sin(k*Math.PI))).toFixed(3)})`})}
     root.style.setProperty('--p',p.toFixed(4));root.classList.toggle('dark',(p>.17&&p<.285)||p>.635);root.classList.toggle('far',p>.9);
-    for(const c of caps){const o=ss(c.a,c.a+.022,p)*(1-ss(c.b-.022,c.b,p));const f=c.a<=0?(1-ss(c.b-.03,c.b,p))*(c.e===titleEl||c.e.classList.contains('tagline')?1:said):o;c.e.style.opacity=f;c.e.style.visibility=f<.01?'hidden':'visible';c.e.style.setProperty('--o',f)}
+    for(const c of caps){const o=ss(c.a,c.a+.022,p)*(1-ss(c.b-.022,c.b,p));const f=c.a<=0?(1-ss(c.b-.03,c.b,p))*(c.e===titleEl||c.e.classList.contains('tagline')||c.e.classList.contains('fields')?1:said):o;c.e.style.opacity=f;c.e.style.visibility=f<.01?'hidden':'visible';c.e.style.setProperty('--o',f)}
     document.documentElement.classList.remove('wait');
     const nm=(1-ss(.05,.085,p))*said;for(const n of names){let[X,Y]=scr(n.r.X,tall?0:-.42,0);if(tall)X=Math.max(n.w+5,Math.min(W-n.w-5,X));n.e.style.transform=`translate(${X.toFixed(1)}px,${(Y+(tall?9+n.i%3*cl(W*.036,13.5,24):0)).toFixed(1)}px) translateX(-50%)`;n.e.style.opacity=nm;n.e.style.visibility=nm<.01||X<(tall?6:30)||X>W-(tall?6:30)?'hidden':'visible'}
     const tg=ss(.335,.36,p)*(1-ss(.585,.605,p));for(const g of tags){const m=g.p.mesh.position,[X,Y]=scr(m.x+(tall?.45:.62),m.y,m.z),o=tg*(1-ss(H*.27,H*.4,Math.abs(Y-H*(tall?.42:.52))));g.X=Math.min(X,W-(tall?218:0));g.Y=Y;g.o=o}{const L=tags.filter(g=>g.o>.02).sort((a,b)=>a.Y-b.Y),gap=tall?98:76;for(const g of L)g.y=g.Y;for(let n=0;n<6;n++)for(let i=1;i<L.length;i++){const d=gap-(L[i].y-L[i-1].y);if(d>0){L[i-1].y-=d/2;L[i].y+=d/2}}for(const g of tags){const v=g.o>.02;g.e.style.visibility=v?'visible':'hidden';if(!v)continue;const lw=tall?26:66,dy=g.Y-g.y;g.e.style.transform=`translate(${g.X.toFixed(1)}px,${g.y.toFixed(1)}px)`;g.e.style.opacity=g.o;g.e.style.setProperty('--ang',(-Math.atan2(dy,lw)*57.296).toFixed(1)+'deg');g.e.style.setProperty('--len',(Math.hypot(lw,dy)/lw).toFixed(3))}}

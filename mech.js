@@ -1,5 +1,5 @@
 import './site.js';
-import {film} from './mfilm.js?v=1229g';
+import {film} from './mfilm.js?v=1229k';
 import {samples,sampleDiagram,evaluateSample} from './sample-engine.js';
 document.querySelectorAll('.topright a[href="./internships.html"]').forEach(a=>a.href='./internships.html?major=mech');
 document.querySelectorAll('.topright a[href="./tours.html"]').forEach(a=>a.href='./tours.html?major=mech');
