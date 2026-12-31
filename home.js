@@ -1,10 +1,12 @@
 import './site.js';
+import {askField} from './pond.js?v=1231a';
 import {flight} from './flight.js?v=1229k';
 import {samples,sampleDiagram,evaluateSample} from './sample-engine.js';
 // Old links and sign-in emails that land here still work.
 if(/sample=|access_token|code=|type=recovery/.test(location.search+location.hash))location.replace((/sample=/.test(location.search)?'./projects.html':'./login.html')+location.search+location.hash);
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-flight($('#flight'));
+// the opening animation waits until a field is picked, so nobody misses it
+{const h=document.documentElement,asked=h.classList.contains('asking');askField().then(()=>{if(asked){h.classList.add('wait');setTimeout(()=>h.classList.remove('wait'),7000)}flight($('#flight'))})}
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ease=x=>x*x*(3-2*x),mix=(a,b,t)=>a+(b-a)*t,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 // The free drone arm sample redesigns itself as you scroll: the same 3D part, stress test and math as the real project page.
 const plan=k=>({...samples[0].design,length:140,width:30,thickness:Math.round(mix(2,5,k)*2)/2}),tests=new Map(),TOP=evaluateSample(0,plan(0)).checks[0].value;
