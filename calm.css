@@ -1,0 +1,14 @@
+/* Calmer look for every page except the home pages: plain background, one chunky font for titles only, squarer shapes, no shadows. Delete the link to this file to undo it. */
+:root{--body:'Instrument Sans','Helvetica Neue',Arial,sans-serif}
+.pagesky{display:none!important}body,body.has-sky{background:#fbf6ec!important;font-family:var(--body)!important}
+.topbar{background:none!important}
+h1{font-size:clamp(34px,4.3vw,56px)!important;max-width:15em}
+h2,h3,h4,legend,.qcard strong,.job strong,.standout h3,.lvl,.about legend,.hit h3,.hit h4,.nextup h2,.matchbar strong,.ptopic h2,.subtabs a,.subtabs button{font-family:var(--body)!important;font-weight:650!important;letter-spacing:-.015em!important}
+.subtabs,.subtabs a{border-radius:0!important}.subtabs a{background:none!important;color:#3a0a17!important;padding:8px 0!important;margin-right:26px;border:0!important;border-bottom:2px solid transparent!important;min-height:0!important}.subtabs a[aria-current]{border-color:#7a1a31!important}
+.button,.match .button{border-radius:8px!important}.button.mem,.mem{border-radius:8px!important}
+.qcard,.drop,.about,.hit,.nextup,.rest,.jobwrap,.matchbar,.gap,.standout,.roleopen,.roleshut,.ptools,.pfilter,.practice>*,.miss span,.pick button,.qcard .qpic{border-radius:10px!important;box-shadow:none!important}
+.hit{background:none!important;border-top:1px solid #d9c6b2;border-radius:0!important;padding:28px 0!important}.hits{gap:0!important}.gap{background:none!important;border-left:2px solid #d9c6b2;border-radius:0!important;padding:2px 0 2px 22px!important}.miss span{background:#f1e4d3!important}
+.lvl,.strong .lvl,.good .lvl{background:none!important;color:#5f6536!important;padding:0!important;font-size:16px!important}
+.nextup{background:#7a1a31!important}.qcard{background:#fff!important;border:1px solid #d9c6b2}
+.rolelist,.plan-card,.account-card,.matchbar a{border-radius:10px!important;box-shadow:none!important}.matchbar .button,.matchbar a.button,.matchbar b{border-radius:8px!important}
+.eyebrow,.qcard .free,.rolelist .free{font-family:var(--body)!important}
