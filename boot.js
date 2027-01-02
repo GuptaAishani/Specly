@@ -26,16 +26,16 @@ try {
   if(error) throw error;
 
   if(!session?.user){
-    await import('./explore.js');
+    await import('./explore.js?v=0102e');
   } else if(globalThis.SPECLY_STATUS = await memberStatus(session.user.id)){
     globalThis.SPECLY_COMMERCIAL = true;
     globalThis.SPECLY_USER_ID = session.user.id;
     globalThis.SPECLY_USER_EMAIL = session.user.email || "";
     globalThis.SPECLY_SUPABASE = supabase;
-    await import('./app.js?v=1227x');
+    await import('./app.js?v=0102e');
   } else {
     globalThis.SPECLY_USER_ID = session.user.id;
-    await import('./explore.js');
+    await import('./explore.js?v=0102e');
   }
 } catch (error) {
   console.error(error);

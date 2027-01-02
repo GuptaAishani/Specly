@@ -182,7 +182,7 @@ async function fetchProjects(){
 
 function header(){
   const email=globalThis.SPECLY_USER_EMAIL||'';
-  return `<header class="topbar"><button class="brand" data-home>guppyfish<small>Engineering for your portfolio</small></button><div class="topright"><span class="storage">${email?`Signed in · ${esc(email)}`:'Local saves'}</span><a class="navlink" href="./tours.html">Tours</a><a class="navlink here" href="./projects.html" aria-current="page">Projects</a><a class="navlink" href="./practice.html">Practice</a><a class="navlink" href="./internships.html">Internships</a><a class="button small rbf mem" href="./commerce.html">My account</a></div></header>`
+  return `<header class="topbar"><button class="brand" data-home>guppyfish<small>Engineering for your portfolio</small></button><div class="topright"><span class="storage">${email?`Signed in · ${esc(email)}`:'Local saves'}</span><a class="navlink" href="./tours.html">Tours</a><a class="navlink here" href="./projects.html" aria-current="page">Projects</a><a class="navlink" href="./practice.html">Practice</a><a class="navlink" href="./internships.html">Internships</a><a class="navlink" href="./high-school.html">High school</a><a class="button small rbf mem" href="./commerce.html">My account</a></div></header>`
 }
 
 
